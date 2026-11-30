@@ -1,0 +1,27 @@
+rootProject.name = 'Zombie Laboratory'
+
+// Android Studio can import a fresh checkout once Node and npm are on PATH.
+def webDir = new File(rootDir, '..')
+def npm = System.getProperty('os.name').toLowerCase().startsWith('windows')
+    ? ['cmd.exe', '/d', '/c', 'npm.cmd']
+    : ['npm']
+def runNpm = { args ->
+    providers.exec {
+        workingDir webDir
+        commandLine npm + args
+    }.standardOutput.asText.get()
+}
+def capacitor = new File(webDir, 'node_modules/@capacitor/android/capacitor/build.gradle')
+try {
+    if (!capacitor.isFile()) runNpm(['ci', '--include=dev'])
+    def cordova = new File(rootDir, 'capacitor-cordova-android-plugins/build.gradle')
+    def assets = new File(rootDir, 'app/src/main/assets/public/index.html')
+    if (!cordova.isFile() || !assets.isFile()) runNpm(['run', 'android:sync'])
+} catch (Exception error) {
+    throw new GradleException('Could not prepare Capacitor. Install Node.js 22+ and run npm ci, then npm run android:sync in web.', error)
+}
+
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File(rootDir, 'capacitor-cordova-android-plugins')
+apply from: 'capacitor.settings.gradle'

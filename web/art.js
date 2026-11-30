@@ -37,13 +37,6 @@
     c.fill();
   }
 
-  function seed(n) {
-    return () => {
-      n = (1664525 * n + 1013904223) >>> 0;
-      return n / 4294967296;
-    };
-  }
-
   function turret(c, x, y, type, angle, level = 1, flash = 0, scale = 1) {
     const { color, light } = TURRETS[type];
     c.save();
@@ -123,63 +116,36 @@
     canvas.height = H * 2;
     const c = canvas.getContext('2d');
     c.scale(2, 2);
-    const rand = seed(71943);
-    const ground = c.createLinearGradient(0, 0, 0, H);
-    ground.addColorStop(0, '#142e2d');
-    ground.addColorStop(.57, '#24463c');
-    ground.addColorStop(1, '#122d27');
-    c.fillStyle = ground;
+    c.fillStyle = '#233b35';
     c.fillRect(0, 0, W, H);
-    for (let y = 25; y < GATE.y; y += 25) line(c, 0, y, W, y, '#84ab9020', .65);
-    for (let x = 10; x < W; x += 25) line(c, x, 0, x, GATE.y, '#84ab9020', .65);
-    for (let i = 0; i < 140; i++) {
-      const x = 8 + rand() * (W - 16);
-      const y = rand() * (GATE.y - 8);
-      ellipse(c, x, y, 1 + rand() * 2.8, .65, i % 3 === 0 ? '#a0c49a44' : '#102b235e');
+    c.fillStyle = '#20352f';
+    c.fillRect(0, 0, W, 42);
+    line(c, 0, 42, W, 42, '#496256', 1);
+    for (const x of [27, W - 27]) {
+      line(c, x, 12, x, 28, '#8eac97', 1.6);
+      line(c, x - 5, 23, x, 28, '#8eac97', 1.6);
+      line(c, x, 28, x + 5, 23, '#8eac97', 1.6);
     }
-    // Edge silhouettes leave the whole approach open and legible.
-    for (let i = 0; i < 25; i++) {
-      const x = i % 2 === 0 ? rand() * 20 : W - rand() * 20;
-      const y = 19 + rand() * 310;
-      const r = 3 + rand() * 10;
-      ellipse(c, x, y + 4, r, r * .72, '#10262090');
-      poly(c, [[x-r,y+4],[x-4,y-r],[x+2,y-r*1.3],[x+r,y+1],[x+4,y+7]], i % 3 ? '#2f5446' : '#3c6851');
-    }
-    const shade = c.createLinearGradient(0, 0, 0, 58);
-    shade.addColorStop(0, '#0b1f23e8');
-    shade.addColorStop(1, '#0b1f2300');
-    c.fillStyle = shade;
-    c.fillRect(0, 0, W, 58);
-    for (const x of [55, 132, 210, 288, 365]) {
-      line(c, x - 4, 50, x, 55, '#adcb9d6a', 1.4);
-      line(c, x, 55, x + 4, 50, '#adcb9d6a', 1.4);
-    }
-    c.fillStyle = '#193332';
-    c.fillRect(0, GATE.y + 5, W, 96);
-    for (let y = 381; y < H; y += 22) line(c, 0, y, W, y, '#66907a32');
-    for (let x = 25; x < W; x += 33) line(c, x, GATE.y + 5, x, H, '#66907a32');
-    for (const [left, right] of [[0,GATE.left],[GATE.right,W]]) {
-      round(c, left, GATE.y - 7, right - left, 25, 3, '#172b29');
-      round(c, left, GATE.y - 10, right - left, 17, 3, '#5f7567');
-      line(c, left, GATE.y - 9, right, GATE.y - 9, '#95a383', 1.2);
-      for (let x = left + 9; x < right - 4; x += 17) {
-        round(c,x,GATE.y-12,5,23,1,'#2f4944');
-      }
-    }
-    for (const x of [27, 350]) {
-      round(c, x, 406, 43, 76, 4, '#0d2526');
-      round(c, x + 4, 411, 36, 26, 3, '#405b51');
-      for (let i = 0; i < 3; i++) line(c,x+8,416+5*i,x+35,416+5*i,'#162b2b',2);
-    }
-    c.fillStyle = '#9fb8a0';
-    c.font = '700 8px sans-serif';
+
     c.textAlign = 'center';
-    c.fillText('ЛАБОРАТОРИЯ', 210, 438);
+    c.font = '700 10px sans-serif';
+    c.fillStyle = '#a9bbae';
+    c.fillText('СЕВЕРНЫЙ ФРОНТ', W / 2, 25);
+
+    c.fillStyle = '#172d2b';
+    c.fillRect(0, GATE.y, W, H - GATE.y);
+    for (const [left, right] of [[0, GATE.left], [GATE.right, W]]) {
+      c.fillStyle = '#526b5f';
+      c.fillRect(left, GATE.y - 5, right - left, 12);
+      line(c, left, GATE.y - 5, right, GATE.y - 5, '#829a89');
+    }
+    c.fillStyle = '#a9bbae';
+    c.fillText('ЛАБОРАТОРИЯ', W / 2, H - 13);
     return canvas;
   }
 
-  function drawGate(c, hp, hit, maxHp) {
-    const { left, right, y } = GATE;
+  function drawGate(c, hp, hit) {
+    const { left, right, y, hp: maxHp } = GATE;
     const width = right - left;
     round(c, left-5, y-10, width+10, 28, 3, '#142928');
     round(c, left, y-7, width, 8, 2, '#304942');
@@ -315,7 +281,7 @@
         c.strokeStyle = color + '88';
         c.fillStyle = color + '12';
         c.beginPath();
-        c.arc(selected.x, selected.y, turretStats(selected.turret, game.upgrades).range, 0, TAU);
+        c.arc(selected.x, selected.y, turretStats(selected.turret).range, 0, TAU);
         c.fill();
         c.setLineDash([4,5]); c.lineWidth = 1; c.stroke(); c.setLineDash([]);
       }
@@ -352,7 +318,7 @@
         }
       }
       this.gateFlash = Math.max(0,this.gateFlash-dt*2.4);
-      drawGate(c,game.hp,this.gateFlash,game.maxHp);
+      drawGate(c,game.hp,this.gateFlash);
       this.effects = this.effects.filter(e => (e.age += dt) < e.life);
       for (const e of this.effects) {
         const t = e.age/e.life;

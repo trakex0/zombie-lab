@@ -1,0 +1,25 @@
+{
+  "name": "zombie-laboratory-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "repository": "https://github.com/trakex0/zombie-lab",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node ../scripts/build.mjs web",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "npm run android:sync && cap open android",
+    "android:build": "node ../scripts/build-android.mjs",
+    "android:debug": "npm run android:sync && cap run android",
+    "android:copy": "npm run build && cap copy android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

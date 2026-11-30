@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zombie Laboratory</string>
+    <string name="title_activity_main">Zombie Laboratory</string>
+    <string name="package_name">com.trakex0.zombielab</string>
+    <string name="custom_url_scheme">com.trakex0.zombielab</string>
+</resources>

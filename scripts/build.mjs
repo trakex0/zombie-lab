@@ -1,18 +1,59 @@
-import { readFile, writeFile, mkdir, cp, readdir } from 'node:fs/promises';
-import path from 'node:path';
-const mime = { '.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff':'font/woff', '.txt':'text/plain' };
-const assets = {};
-async function collect(dir) {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const file = path.join(dir,entry.name);
-    if (entry.isDirectory()) await collect(file);
-    else assets['/' + path.relative('web',file)] = [mime[path.extname(file)], (await readFile(file)).toString('base64')];
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { basename, dirname, extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const web = join(root, 'web');
+const native = process.argv[2] === 'web';
+const out = native ? join(web, 'dist') : join(root, 'dist', 'public');
+const {version, repository} = JSON.parse(await readFile(join(web, 'package.json'), 'utf8'));
+const assets = new Map();
+const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff': 'font/woff', '.txt': 'text/plain' };
+
+async function add(file, name = basename(file)) {
+  assets.set(name, await readFile(join(web, file)));
+}
+
+for (const file of ['index.html', 'style.css', 'engine.js', 'art.js', 'profile.js', 'updates.js', 'app.js']) {
+  await add(file);
+}
+for (const file of (await readdir(join(web, 'assets'))).sort()) {
+  await add(join('assets', file), 'assets/' + file);
+}
+assets.set('build-info.js', Buffer.from('globalThis.ZL_BUILD = ' + JSON.stringify({version, repository}) + ';\n'));
+
+if (!native) {
+  const hash = createHash('sha256');
+  const worker = await readFile(join(root, 'scripts/service-worker.js'), 'utf8');
+  hash.update(worker);
+  for (const [name, contents] of assets) hash.update(name).update(contents);
+  const cacheName = 'zombie-lab-' + hash.digest('hex').slice(0, 16);
+  assets.set('sw.js', Buffer.from('const CACHE = ' + JSON.stringify(cacheName) + ';\n' +
+    'const FILES = ' + JSON.stringify([...assets.keys()]) + ';\n' + worker));
+}
+
+await rm(out, {recursive: true, force: true});
+for (const [name, contents] of assets) {
+  const destination = join(out, name);
+  await mkdir(dirname(destination), {recursive: true});
+  await writeFile(destination, contents);
+}
+
+if (!native) {
+  const server = join(root, 'dist', 'server');
+  await mkdir(server, {recursive: true});
+  const encoded = Object.fromEntries([...assets].map(([name, contents]) =>
+    ['/' + name, [mime[extname(name)] ?? 'application/octet-stream', contents.toString('base64')]]));
+  const worker = await readFile(join(root, 'worker/api.mjs'), 'utf8');
+  await writeFile(join(server, 'index.js'), 'const assets = ' + JSON.stringify(encoded) + ';\n' + worker);
+
+  const hosting = join(root, '.openai', 'hosting.json');
+  const hostingOut = join(root, 'dist', '.openai', 'hosting.json');
+  try {
+    await mkdir(dirname(hostingOut), {recursive: true});
+    await cp(hosting, hostingOut);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
 }
-await collect('web');
-await mkdir('dist/server',{recursive:true});
-await mkdir('dist/.openai',{recursive:true});
-const engine = await readFile('web/engine.js','utf8');
-const api = await readFile('worker/api.mjs','utf8');
-await writeFile('dist/server/index.js',engine + '\nconst assets = ' + JSON.stringify(assets) + ';\n' + api);
-await cp('.openai/hosting.json','dist/.openai/hosting.json');

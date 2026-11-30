@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  const { Game, Art, PADS, BENCH_SIZE, TURRETS, ENEMIES, WORLD, VICTORY_MS, REROLL_COST, DIFFICULTIES, WAVE_LIMITS,
-    VICTORY_BONUS, ENDLESS_WAVE_PERCENT, turretStats, gateDamage } = ZL;
+  const { Game, Art, PADS, BENCH_SIZE, TURRETS, ZOMBIE, WORLD, GATE, VICTORY_MS, PREPARATION_MS, WAVE_COUNT,
+    REROLL_COST, MAX_TURRET_LEVEL, turretStats } = ZL;
   const byId = id => document.getElementById(id);
   const menu = byId('menu');
   const scene = byId('game');
@@ -171,7 +171,6 @@
   const art = new Art(byId('field'));
   const titleArt = new Art(byId('title-field'), art.map);
   const game = new Game();
-  game.record = ZLProfile.record;
   const preview = new Game((kind, data) => {
     if (kind !== 'phase') titleArt.add(kind, data);
   });
@@ -230,6 +229,10 @@
     button.addEventListener('click', event => {
       if (suppressClick && event.detail > 0) { suppressClick = false; return; }
       suppressClick = false;
+      if (pad && game.phase === 'battle' && event.detail > 0) {
+        const enemy = enemyAt(event);
+        if (enemy && enemy.y >= pad.y) { inspectEnemy(enemy); return; }
+      }
       useCell(index);
     });
     button.addEventListener('pointerdown', event => beginGesture(index, button, event));
@@ -259,10 +262,10 @@
   }
 
   function status() {
-    setText('health', game.hp);
-    setText('max-health', '/' + game.maxHp);
+    setText('health', Math.ceil(game.hp));
+    setText('max-health', '/' + GATE.hp);
     setText('wave', game.wave);
-    setText('wave-limit', '/' + (game.waveLimit || '∞'));
+    setText('wave-limit', '/' + WAVE_COUNT);
     setText('coins', format(game.coins));
     setText('wave-progress', game.resolved + ' / ' + game.waveSize);
     setText('remaining', game.waveSize - game.resolved);
@@ -270,7 +273,7 @@
     track.setAttribute('aria-valuemax', game.waveSize);
     track.setAttribute('aria-valuenow', game.resolved);
     byId('wave-fill').style.width = (100 * game.resolved / game.waveSize) + '%';
-    hud.classList.toggle('critical', game.hp / game.maxHp < .3);
+    hud.classList.toggle('critical', game.hp / GATE.hp < .3);
   }
 
   function refresh() {
@@ -341,6 +344,7 @@
     ui.enemy = null;
     inspector.hidden = false;
     inspector.classList.toggle('bench-inspection', index >= PADS.length);
+    inspector.classList.toggle('turret-inspection', Boolean(turret));
     inspectActions.replaceChildren();
     if (!cell.open) {
       inspector.style.setProperty('--accent', '#ffdc9a');
@@ -357,14 +361,15 @@
       }
     } else {
       const model = TURRETS[turret.type];
-      const stats = turretStats(turret, game.upgrades);
+      const stats = turretStats(turret);
       inspector.style.setProperty('--accent', model.color);
-      setText('inspect-category', 'Турель · уровень ' + turret.level);
+      const level = 'Турель · уровень ' + turret.level;
+      setText('inspect-category', turret.level === MAX_TURRET_LEVEL ? level + ' (макс.)' : level);
       setText('inspect-name', model.full);
       byId('inspect-stats').innerHTML = stat('Урон', format(stats.damage) + (stats.count > 1 ? ' × ' + stats.count : '')) +
-        stat('Атак/с', format(stats.rate)) + stat('Дальность', format(stats.range));
-      const special = turret.type === 1 ? stats.count + ' дробин за выстрел' :
-        turret.type === 3 ? stats.count + ' снаряда за залп' : model.description;
+        stat('Атак/с', format(stats.rate)) + stat('Дальность', format(stats.range)) + stat('DPS', format(stats.dps));
+      const special = turret.type === 1 ? stats.count + ' дробины за залп. DPS при попадании всех дробин.' :
+        turret.type === 3 ? stats.count + ' пули за залп. DPS при попадании обеих пуль.' : model.description;
       setText('inspect-detail', special);
       if (game.phase === 'prepare') {
         action('Переместить', () => {
@@ -461,17 +466,16 @@
 
   function inspectEnemy(enemy) {
     if (!enemy) { closeInspector(); return; }
-    const kind = ENEMIES[enemy.type];
     ui.cell = null;
     ui.enemy = enemy;
     inspector.hidden = false;
-    inspector.classList.remove('bench-inspection');
+    inspector.classList.remove('bench-inspection', 'turret-inspection');
     inspector.style.setProperty('--accent', '#f8bf91');
     setText('inspect-category', enemy.attacking ? 'Атакует ворота' : 'Наступает');
-    setText('inspect-name', kind.name);
+    setText('inspect-name', ZOMBIE.name);
     byId('inspect-stats').innerHTML = stat('Здоровье', '', 'enemy-hp') +
-      stat('Урон воротам', gateDamage(kind, game.wave, game.waveLimit)) + stat('Скорость', format(enemy.speed));
-    setText('inspect-detail', kind.description + ' Интервал атаки ' + format(kind.period) + ' с.');
+      stat('Урон воротам', format(enemy.damage)) + stat('Скорость', format(enemy.speed));
+    setText('inspect-detail', 'Интервал ударов по воротам · ' + format(ZOMBIE.period) + ' с.');
     inspectActions.replaceChildren();
     updateEnemy();
     updateOutlines();
@@ -481,23 +485,26 @@
     const e = ui.enemy;
     if (!e) return;
     if (e.hp <= 0) { closeInspector(); return; }
-    setText('enemy-hp', Math.ceil(e.hp) + ' / ' + e.maxHp);
+    setText('enemy-hp', format(e.hp) + ' / ' + format(e.maxHp));
     setText('inspect-category', e.attacking ? 'Атакует ворота' : 'Наступает');
   }
 
-  board.addEventListener('click', event => {
-    if (event.target.closest('button,#inspect-panel')) return;
-    if (game.phase !== 'battle') { closeInspector(); return; }
+  function enemyAt(event) {
     const rect = board.getBoundingClientRect();
     const x = (event.clientX-rect.left)*WORLD.w/rect.width;
     const y = (event.clientY-rect.top)*WORLD.h/rect.height;
     let nearest = null;
     let best = 24 ** 2;
     for (const e of game.enemies) {
-      const distance = (e.x-x)**2+(e.y-y-11)**2;
-      if (e.y >= 0 && distance < best) { best = distance; nearest = e; }
+      const distance = (e.x - x) ** 2 + (e.y - y - 11) ** 2;
+      if (e.y > 0 && distance < best) { best = distance; nearest = e; }
     }
-    inspectEnemy(nearest);
+    return nearest;
+  }
+
+  board.addEventListener('click', event => {
+    if (event.target.closest('button,#inspect-panel')) return;
+    inspectEnemy(game.phase === 'battle' ? enemyAt(event) : null);
   });
 
   document.addEventListener('pointermove', movePointer);
@@ -516,7 +523,7 @@
   });
 
   function updateTimer(now) {
-    const seconds = Math.max(0, Math.min(30, Math.ceil((game.deadline-now)/1000)));
+    const seconds = Math.max(0, Math.min(PREPARATION_MS / 1000, Math.ceil((game.deadline-now)/1000)));
     setText('timer', '00:' + String(seconds).padStart(2, '0'));
     byId('timer').classList.toggle('urgent', seconds <= 5);
   }
@@ -540,6 +547,11 @@
     }
   }
 
+  let lastOutcome;
+  function savePreparation() {
+    ZLProfile.save(game)?.catch(() => showToast('Не удалось сохранить партию', true));
+  }
+
   function phaseChanged(phase) {
     clearTimeout(phaseTimer);
     clearTimeout(toastTimer);
@@ -555,9 +567,10 @@
       return;
     }
     const preparing = phase === 'prepare';
+    scene.classList.toggle('battling', phase === 'battle');
     const won = phase === 'victory';
     const over = won || phase === 'defeat';
-    prep.hidden = !preparing;
+    prep.hidden = prep.inert = !preparing;
     combat.hidden = phase !== 'battle';
     result.hidden = !over;
     hud.inert = board.inert = byId('console').inert = over;
@@ -565,19 +578,23 @@
       phaseTimer = setTimeout(() => game.advanceClock(performance.now()), Math.ceil(game.deadline-performance.now()));
     }
     if (preparing) {
+      savePreparation();
       updateTimer(performance.now());
       if (transitionNote) showToast(transitionNote);
       transitionNote = '';
     }
     if (over) {
-      if (!won) ZLProfile.finishWave(game.wave,true);
       result.classList.toggle('defeat', !won);
       result.style.setProperty('--victory-duration', VICTORY_MS + 'ms');
       setText('result-title', won ? 'Победа!' : 'Поражение');
       const summary = won ? 'Лаборатория спасена' : 'Ворота разрушены';
-      const earnsCredits = ZLProfile.ranked && (won || game.waveLimit === 0);
-      setText('result-copy', earnsCredits ? summary + ' · начисляем кредиты…' : summary);
-      setText('result-waves', (won ? game.wave : game.wave-1) + ' / ' + (game.waveLimit || '∞'));
+      setText('result-copy', summary);
+      const outcome = performance.now();
+      lastOutcome = outcome;
+      ZLProfile.finish(won).catch(() => {
+        if (game.phase === phase && lastOutcome === outcome) setText('result-copy', summary + ' · не удалось сохранить результат');
+      });
+      setText('result-waves', (won ? game.wave : game.wave-1) + ' / ' + WAVE_COUNT);
       setText('result-kills', game.kills);
       byId('result-icon').setAttribute('href', won ? '#i-check' : '#i-alert');
       byId('victory-actions').hidden = !won;
@@ -599,109 +616,56 @@
     }
     if (kind === 'killed' || kind === 'gate-hit') status();
     if (kind === 'cleared') {
-      ZLProfile.finishWave(data.wave);
       transitionNote = 'Волна пройдена · +' + data.bonus + ' ◈';
     }
     if (['bought','sold','merged','unlocked','rerolled','moved'].includes(kind)) {
+      savePreparation();
       refresh();
       audio.cue(kind);
       if (kind === 'merged') showToast('Турель объединена · уровень ' + data.level);
     }
   };
 
+  const campaign = byId('campaign');
+  const startMessage = byId('start-message');
   let starting = false;
-  async function start({difficulty = game.difficulty, waveLimit = game.waveLimit, resume = false} = {}) {
+
+  async function start(resume = false) {
     if (starting) return;
     starting = true;
     audio.unlock();
-    const buttons = [...byId('difficulty').querySelectorAll('button'),byId('retry'),byId('home')];
-    buttons.forEach(button => {button.disabled = true;});
-    byId('start-message').hidden = true;
+    const buttons = [...campaign.querySelectorAll('button'), byId('retry'), byId('home')];
+    buttons.forEach(button => { button.disabled = true; });
+    startMessage.hidden = true;
     try {
-      const saved = await ZLProfile.begin(DIFFICULTIES.indexOf(difficulty),waveLimit,resume);
+      const saved = await ZLProfile.begin(resume);
       art.clear();
       transitionNote = '';
-      if (difficultyDialog.open) difficultyDialog.close();
-      if (saved) game.restore(saved,performance.now());
-      else {
-        game.random = Math.random;
-        game.reset(performance.now(), difficulty, {}, waveLimit);
-      }
-      byId('start').focus({ preventScroll: true });
+      if (campaign.open) campaign.close();
+      game.restore(saved, performance.now());
+      scene.focus({ preventScroll: true });
     } catch (error) {
-      if (difficultyDialog.open) {
-        byId('start-message').hidden = false;
-        setText('start-message',error.message);
-      } else setText('result-copy',error.message);
+      if (campaign.open) {
+        startMessage.hidden = false;
+        setText('start-message', error.message);
+      } else setText('result-copy', error.message);
     } finally {
       starting = false;
-      buttons.forEach(button => {button.disabled = false;});
+      buttons.forEach(button => { button.disabled = false; });
     }
   }
-  const difficultyDialog = byId('difficulty');
-  const difficultyOptions = byId('difficulty-options');
-  const waveOptions = byId('wave-limit-options');
-  let selectedDifficulty;
-  function showWaveChoice(show) {
-    byId('difficulty-step').hidden = show;
-    byId('wave-limit-step').hidden = !show;
-    byId('start-message').hidden = true;
-    setText('difficulty-title', show ? 'Выберите количество волн' : 'Выберите сложность');
-    if (difficultyDialog.open) {
-      const button = show ? waveOptions.firstElementChild
-        : difficultyOptions.children[DIFFICULTIES.indexOf(selectedDifficulty)];
-      button?.focus();
-    }
-  }
-  for (const [i, difficulty] of DIFFICULTIES.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'difficulty-option';
-    button.autofocus = i === 1;
-    const label = document.createElement('strong');
-    label.textContent = difficulty.name;
-    const health = document.createElement('span');
-    health.textContent = difficulty.hp + ' HP · ' + difficulty.victoryCredits + ' кр.';
-    button.append(label, health);
-    button.addEventListener('click', () => {
-      selectedDifficulty = difficulty;
-      showWaveChoice(true);
-    });
-    difficultyOptions.append(button);
-  }
-  for (const waveLimit of WAVE_LIMITS) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'difficulty-option';
-    const label = document.createElement('strong');
-    label.textContent = waveLimit ? String(waveLimit) : 'Бесконечно';
-    const bonus = document.createElement('span');
-    bonus.textContent = waveLimit ? `+${VICTORY_BONUS[waveLimit]}% к кредитам` : `+${ENDLESS_WAVE_PERCENT}% за пройденную волну`;
-    button.append(label, bonus);
-    button.addEventListener('click', () => start({difficulty: selectedDifficulty, waveLimit}));
-    waveOptions.append(button);
-  }
+
   byId('play').addEventListener('click', () => {
-    showWaveChoice(false);
-    difficultyDialog.showModal();
-    difficultyOptions.children[1].focus();
+    startMessage.hidden = true;
+    campaign.showModal();
   });
-  byId('resume-run').addEventListener('click', () => start({resume:true}));
-  byId('difficulty-back').addEventListener('click', () => {
-    if (byId('wave-limit-step').hidden) difficultyDialog.close();
-    else showWaveChoice(false);
-  });
-  difficultyDialog.addEventListener('cancel', event => {
+  byId('new-run').addEventListener('click', () => start());
+  byId('resume-run').addEventListener('click', () => start(true));
+  campaign.addEventListener('cancel', event => {
     if (starting) event.preventDefault();
-    else if (!byId('wave-limit-step').hidden) {
-      event.preventDefault();
-      showWaveChoice(false);
-    }
   });
-  byId('open-version').addEventListener('click', () => byId('version-dialog').showModal());
   byId('retry').addEventListener('click', () => start());
   byId('home').addEventListener('click', () => game.toMenu());
-  byId('start').addEventListener('click', () => { if (ready()) game.start(); });
   byId('close-inspect').addEventListener('click', closeInspector);
   reroll.addEventListener('click', () => {
     if (!ready()) return;
