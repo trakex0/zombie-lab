@@ -272,6 +272,8 @@
     setText('coins', format(game.coins));
     setText('wave-progress', game.resolved + ' / ' + game.waveSize);
     setText('remaining', game.waveSize - game.resolved);
+    const group = game.groupEnd === game.waveSize ? 2 : 1;
+    setText('battle-state', game.wave === 1 ? 'Волна идёт' : 'Группа ' + group + '/2');
     const track = byId('wave-track');
     track.setAttribute('aria-valuemax', game.waveSize);
     track.setAttribute('aria-valuenow', game.resolved);
@@ -619,7 +621,7 @@
       audio.cue(kind);
       lastGateSound = performance.now();
     }
-    if (kind === 'killed' || kind === 'gate-hit') status();
+    if (kind === 'killed' || kind === 'gate-hit' || kind === 'next-group') status();
     if (kind === 'cleared') {
       transitionNote = 'Волна пройдена · +' + data.bonus + ' ◈';
     }

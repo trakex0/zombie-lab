@@ -45,12 +45,12 @@
     }
   ];
   const ZOMBIE = {
-    name: 'Зомби', hp: 100, speed: 40, damage: 2, reward: 1, reach: 12, rate: 2, windup: 2.5, size: 10
+    name: 'Зомби', hp: 100, speed: 40, damage: 2, reward: 1, reach: 12, rate: 2, size: 10
   };
   const WAVES = [5, 8, 13, 20, 29, 40, 53, 67, 83, 100];
   const WAVE_COUNT = WAVES.length;
   const FIRST_GROUP_SHARE = .40;
-  const GROUP_SPAWN_DELAY = .55;
+  const WAVE_SPAWN_DELAY = .55;
 
   const isCurrentCheckpoint = saved => saved?.version === CHECKPOINT_VERSION &&
     Number.isInteger(saved.wave) && saved.wave >= 1 && saved.wave <= WAVE_COUNT;
@@ -134,7 +134,7 @@
     prepare(now) {
       this.resolved = 0;
       this.spawned = 0;
-      this.spawnTimer = GROUP_SPAWN_DELAY;
+      this.spawnTimer = WAVE_SPAWN_DELAY;
       this.waveSize = WAVES[this.wave - 1];
       this.groupEnd = this.wave === 1 ? this.waveSize : Math.round(this.waveSize * FIRST_GROUP_SHARE);
       this.phase = 'prepare';
@@ -244,7 +244,7 @@
       const damage = ZOMBIE.damage * (1 + .10 * steps);
       this.enemies.push({
         x, y, gateX, endY, maxHp, hp: maxHp, damage, speed: ZOMBIE.speed, size: ZOMBIE.size,
-        angle: Math.atan2(endY - y, gateX - x), attacking: false, attackIn: ZOMBIE.windup, incoming: 0,
+        angle: Math.atan2(endY - y, gateX - x), attacking: false, attackIn: 1 / ZOMBIE.rate, incoming: 0,
         strike: 0, stride: this.random() * 7, hurt: 0
       });
     }
@@ -386,7 +386,8 @@
           this.finishWave(now);
         } else {
           this.groupEnd = this.waveSize;
-          this.spawnTimer = GROUP_SPAWN_DELAY;
+          this.spawnTimer = 0;
+          this.emit('next-group');
         }
       }
     }
