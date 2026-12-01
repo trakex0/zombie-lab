@@ -22,21 +22,13 @@
     }
   }
 
-  function versionParts(tag) {
+  function normalizeVersion(tag) {
     const match = /^v?(\d+)\.(\d+)(?:\.(\d+))?(?:\+[\w.-]+)?$/i.exec(tag);
-    return match && [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)];
-  }
-
-  function isNewer(release) {
-    const candidate = versionParts(release);
-    const installed = versionParts(version);
-    if (!candidate || !installed || !candidate.every(Number.isSafeInteger)) {
+    const parts = match && [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)];
+    if (!parts || !parts.every(Number.isSafeInteger)) {
       throw new Error('Не удалось сравнить версии игры и релиза.');
     }
-    for (const [index, part] of candidate.entries()) {
-      if (part !== installed[index]) return part > installed[index];
-    }
-    return false;
+    return parts.join('.');
   }
 
   function trustedAsset(asset) {
@@ -104,7 +96,9 @@
       }
       if (!response.ok) throw new Error('GitHub временно недоступен. Попробуйте ещё раз.');
       const release = await response.json();
-      if (!isNewer(release.tag_name)) {
+      const releaseVersion = normalizeVersion(release.tag_name);
+      const versionsDiffer = releaseVersion !== normalizeVersion(version);
+      if (!versionsDiffer) {
         status.textContent = 'У вас актуальная версия игры.';
         return;
       }
@@ -112,7 +106,7 @@
       const apks = assets.filter(asset => /\.apk$/i.test(asset.name));
       const asset = apks.find(asset => /universal/i.test(asset.name)) ?? apks[0];
       if (updater) {
-        candidate = { assets, version: versionParts(release.tag_name).join('.') };
+        candidate = { assets, version: releaseVersion };
         ota.hidden = false;
       }
       if (asset) {
