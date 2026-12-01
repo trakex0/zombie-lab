@@ -171,8 +171,8 @@
   }
 
   const audio = new Audio();
-  const art = new Art(byId('field'));
-  const titleArt = new Art(byId('title-field'), art.map);
+  const art = new Art(byId('field'), true);
+  const titleArt = new Art(byId('title-field'));
   const game = new Game();
   const preview = new Game((kind, data) => {
     if (kind !== 'phase') titleArt.add(kind, data);
@@ -351,7 +351,7 @@
     inspectActions.replaceChildren();
     if (!cell.open) {
       inspector.style.setProperty('--accent', '#ffdc9a');
-      setText('inspect-category', index === 4 ? 'Внутренняя территория' : 'Возвышенность');
+      setText('inspect-category', cell.rooftop ? 'Внутренняя территория' : 'Возвышенность');
       setText('inspect-name', cell.name);
       byId('inspect-stats').replaceChildren();
       setText('inspect-detail', cell.watchtower ? 'Постройте вышку для установки турели.' : 'Откройте площадку для установки башни.');
@@ -688,7 +688,7 @@
   const resize = new ResizeObserver(() => {
     if (menu.hidden) art.resize(); else titleArt.resize();
   });
-  resize.observe(board);
+  resize.observe(byId('field'));
   resize.observe(byId('shell'));
 
   let last = performance.now();

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { WORLD, GATE, TURRETS, turretStats, seededRandom } = ZL;
+  const { WORLD, GATE, PADS, TURRETS, turretStats, seededRandom } = ZL;
   const TAU = Math.PI * 2;
   const W = WORLD.w;
   const H = WORLD.h;
@@ -110,45 +110,49 @@
     c.restore();
   }
 
-  function drawGrass(c, random) {
+  function drawGrass(c, height) {
     const ground = c.createLinearGradient(0, 0, W, H);
     ground.addColorStop(0, '#385640');
     ground.addColorStop(.52, '#425d3e');
     ground.addColorStop(1, '#344e39');
     c.fillStyle = ground;
-    c.fillRect(0, 0, W, H);
+    c.fillRect(0, 0, W, height);
     c.fillStyle = '#122f2952';
-    c.fillRect(0, GATE.y, W, H - GATE.y);
+    c.fillRect(0, GATE.y, W, height - GATE.y);
 
     const grassColors = ['#68845143', '#9b9c5e26', '#213f3242', '#758b5130'];
-    for (let i = 0; i < 110; i++) {
-      ellipse(c, random() * W, random() * H, 5 + random() * 22, 2 + random() * 10,
-        grassColors[i % grassColors.length]);
-    }
-    for (let i = 0; i < 520; i++) {
-      const x = random() * W;
-      const y = random() * H;
-      const height = 1.8 + random() * 3;
-      const color = i % 3 ? '#a4b77956' : '#203e3282';
-      line(c, x, y, x - 1.5, y - height * .65, color, .75);
-      line(c, x, y, x + .9, y - height, color, .75);
+    for (let top = 0; top < height; top += H) {
+      const random = seededRandom(69173 + top);
+      for (let i = 0; i < 110; i++) {
+        ellipse(c, random() * W, top + random() * H, 5 + random() * 22, 2 + random() * 10,
+          grassColors[i % grassColors.length]);
+      }
+      for (let i = 0; i < 520; i++) {
+        const x = random() * W;
+        const y = top + random() * H;
+        const blade = 1.8 + random() * 3;
+        const color = i % 3 ? '#a4b77956' : '#203e3282';
+        line(c, x, y, x - 1.5, y - blade * .65, color, .75);
+        line(c, x, y, x + .9, y - blade, color, .75);
+      }
     }
   }
 
-  function drawForest(c, random) {
+  function drawForest(c, height) {
     const shade = c.createLinearGradient(0, 0, W, 0);
     shade.addColorStop(0, '#102f2a');
     shade.addColorStop(.22, '#102f2a00');
     shade.addColorStop(.78, '#102f2a00');
     shade.addColorStop(1, '#102f2a');
     c.fillStyle = shade;
-    c.fillRect(0, 0, W, H);
+    c.fillRect(0, 0, W, height);
 
     const trees = [];
     for (const edge of [0, W]) {
       for (let row = 0; row < 3; row++) {
+        const random = seededRandom(11819 + edge * 51 + row * 903);
         const spacing = 26 + row * 11;
-        for (let y = -8 + random() * spacing; y < H + 27; y += spacing) {
+        for (let y = -8 + random() * spacing; y < height + 52; y += spacing) {
           const inset = 4 + row * 22 + random() * 13;
           trees.push({x: edge === 0 ? inset : W - inset, y: y + random() * 12,
             size: 12 + random() * 9, light: random() > .5});
@@ -168,15 +172,115 @@
     }
   }
 
-  function drawTerrain() {
+  function drawFence(c) {
+    const y = GATE.y;
+    for (const [left, right] of [[0, GATE.left], [GATE.right, W]]) {
+      c.fillStyle = '#172e2c70';
+      c.fillRect(left, y + 4, right - left, 9);
+      const bays = Math.ceil((right - left) / 35);
+      const width = (right - left) / bays;
+      for (let i = 0; i < bays; i++) {
+        const x = left + i * width;
+        round(c, x, y - 7, width, 15, 1, '#485952');
+        poly(c, [[x,y-7],[x+3,y-10],[x+width,y-10],[x+width,y-7]], '#99a59a');
+        round(c, x + 3, y - 5, width - 5, 9, 1, '#727e76');
+        line(c, x + 5, y + 2, x + width - 4, y + 2, '#616e65', 1);
+        round(c, x, y - 10, 4, 19, 1, '#42544e');
+        round(c, x, y - 10, 4, 3, 1, '#b0b8a9');
+      }
+    }
+  }
+
+  function drawLaboratory(c, height) {
+    const {x, y} = PADS.find(pad => pad.rooftop);
+    c.save();
+    c.translate(x, y);
+    const yardEnd = height - y;
+    // The entrance and service road continue into the space revealed below the roof.
+    c.fillStyle = '#555f51';
+    c.fillRect(-21, 39, 42, yardEnd - 39);
+    for (let seam = 62; seam < yardEnd; seam += 22) {
+      line(c, -20, seam, 20, seam, '#404e45');
+      if ((seam - 62) % 66 === 0) {
+        for (const side of [-1, 1]) {
+          round(c, side * 29 - 2, seam - 2, 4, 6, 1, '#263d39');
+          round(c, side * 29 - 2, seam - 3, 4, 2, 1, '#d4cb97');
+        }
+      }
+    }
+
+    const wingDepth = 88;
+    // The glass-roofed research wings flank the approach to the entrance.
+    for (const left of [-91, 39]) {
+      round(c, left + 3, 43, 53, wingDepth + 9, 3, '#19332b88');
+      round(c, left, 42, 52, wingDepth + 7, 3, '#324c48');
+      round(c, left - 1, 41, 54, wingDepth, 3, '#859a8c');
+      round(c, left + 3, 42, 46, wingDepth - 5, 2, '#395752');
+      for (let top = 44; top < 35 + wingDepth; top += 16) {
+        const pane = Math.min(13, 35 + wingDepth - top);
+        for (let col = 0; col < 3; col++) {
+          const px = left + 5 + col * 15;
+          round(c, px, top, 13, pane, 1, col === 0 ? '#739b94' : '#638982');
+          line(c, px + 2, top + pane - 2, px + 10, top + 2, '#a3c4b655', 2);
+        }
+      }
+      line(c, left + 2, 42 + wingDepth, left + 50, 42 + wingDepth, '#a3b2a1', 1);
+    }
+
+    round(c, -102, -15, 210, 77, 5, '#18332a80');
+    round(c, -106, -17, 212, 72, 4, '#243c3b');
+    round(c, -102, 17, 204, 35, 2, '#45615a');
+    for (const side of [-1, 1]) {
+      const left = side < 0 ? -95 : 47;
+      round(c, left, 30, 48, 14, 2, '#203b3d');
+      for (let i = 0; i < 4; i++) {
+        round(c, left + 3 + i * 11, 32, 9, 9, 1, i % 2 ? '#769c96' : '#a9cdc0');
+      }
+    }
+    round(c, -14, 34, 28, 21, 1, '#263c39');
+    round(c, -10, 37, 20, 16, 1, '#678378');
+    line(c, 0, 37, 0, 53, '#344d47', 1.5);
+
+    // Low parapet, roof vents and glazed skylights around the turret mounting.
+    round(c, -108, -25, 216, 53, 5, '#273e3c');
+    round(c, -107, -26, 214, 50, 5, '#9cada0');
+    round(c, -103, -22, 206, 42, 3, '#637c72');
+    for (const seam of [-89, -39, 39, 89]) line(c, seam, -21, seam, 19, '#536d64', 1);
+    round(c, -87, -13, 43, 26, 3, '#465c57');
+    for (const cx of [-76, -55]) {
+      ellipse(c, cx, -1, 9, 9, '#30494a');
+      for (let i = 0; i < 4; i++) {
+        c.save();
+        c.translate(cx, -1);
+        c.rotate(i * Math.PI / 2);
+        poly(c, [[0,0],[1,-7],[5,-5],[4,-2]], '#89a497');
+        c.restore();
+      }
+    }
+    round(c, 43, -14, 44, 26, 2, '#3c5654');
+    for (let i = 0; i < 3; i++) {
+      const sx = 46 + i * 13;
+      poly(c, [[sx,-10],[sx+11,-10],[sx+11,8],[sx,8]], '#87ada9');
+      line(c, sx+2, 4, sx+9, -6, '#b5cfc4', 1.5);
+    }
+    round(c, -42, 25, 84, 13, 2, '#253c39');
+    c.fillStyle = '#e3ead3';
+    c.textAlign = 'center';
+    c.font = 'bold 9px sans-serif';
+    c.fillText('ЛАБОРАТОРИЯ', 0, 35);
+    c.restore();
+  }
+
+  function drawTerrain(height) {
     const canvas = document.createElement('canvas');
     canvas.width = W * 2;
-    canvas.height = H * 2;
+    canvas.height = height * 2;
     const c = canvas.getContext('2d');
     c.scale(2, 2);
-    const random = seededRandom(69173);
-    drawGrass(c, random);
-    drawForest(c, random);
+    drawGrass(c, height);
+    drawFence(c);
+    drawForest(c, height);
+    drawLaboratory(c, height);
 
     round(c, W / 2 - 93, 8, 186, 27, 8, '#172e27d4');
     for (const x of [133, W - 133]) {
@@ -190,13 +294,6 @@
     c.fillStyle = '#a9bbae';
     c.fillText('СЕВЕРНЫЙ ФРОНТ', W / 2, 25);
 
-    for (const [left, right] of [[0, GATE.left], [GATE.right, W]]) {
-      c.fillStyle = '#526b5f';
-      c.fillRect(left, GATE.y - 5, right - left, 12);
-      line(c, left, GATE.y - 5, right, GATE.y - 5, '#829a89');
-    }
-    c.fillStyle = '#a9bbae';
-    c.fillText('ЛАБОРАТОРИЯ', W / 2, H - 13);
     return canvas;
   }
 
@@ -319,10 +416,11 @@
   }
 
   class Art {
-    constructor(canvas, landscape) {
+    constructor(canvas, extendGround = false) {
       this.canvas = canvas;
       this.c = canvas.getContext('2d', { alpha: false });
-      this.map = landscape ?? drawTerrain();
+      this.extendGround = extendGround;
+      this.map = drawTerrain(H);
       this.clear();
     }
 
@@ -338,6 +436,10 @@
       const height = Math.max(1, Math.round(rect.height * density));
       if (width !== this.canvas.width) this.canvas.width = width;
       if (height !== this.canvas.height) this.canvas.height = height;
+      if (this.extendGround) {
+        const visibleHeight = Math.max(H, 8 * Math.ceil(height * W / width / 8));
+        if (visibleHeight > this.map.height / 2) this.map = drawTerrain(visibleHeight);
+      }
     }
 
     add(kind, data) {
@@ -359,8 +461,9 @@
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.fillStyle = '#142820';
       c.fillRect(0, 0, width, height);
-      c.setTransform(scale, 0, 0, scale, (width - W * scale) / 2, (height - H * scale) / 2);
-      c.drawImage(this.map, 0, 0, W, H);
+      const offsetY = this.extendGround ? 0 : (height - H * scale) / 2;
+      c.setTransform(scale, 0, 0, scale, (width - W * scale) / 2, offsetY);
+      c.drawImage(this.map, 0, 0, W, this.map.height / 2);
       const selected = game.field[ui.cell];
       if (selected?.turret) {
         const color = TURRETS[selected.turret.type].color;

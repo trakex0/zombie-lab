@@ -63,10 +63,11 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .wave-track>div{background:#c5e977;height:100%;width:0;transition:width .16s;box-shadow:0 0 8px #d1f88782}
 .wave-number{font:700 .72rem Condensed,sans-serif;color:#c9d5c8}
 .hud.critical .health .hud-value{color:#ffad8f}
-.board-area{container-type:size;display:grid;place-items:center;min-height:0}
-.board{position:relative;isolation:isolate;overflow:hidden;background:#24483b;touch-action:none;
+.board-area{container-type:size;display:grid;place-items:start center;min-height:0;overflow:hidden}
+.board{position:relative;isolation:isolate;background:#24483b;touch-action:none;
   width:min(100cqw,100cqh * var(--world-width) / var(--world-height));aspect-ratio:var(--world-width) / var(--world-height)}
 .board canvas,.pads{position:absolute;inset:0;width:100%;height:100%}
+.board canvas{height:100cqh;pointer-events:none}
 .pads{pointer-events:none}
 .pad{position:absolute;transform:translate(-50%,-50%);width:clamp(45px,14%,66px);height:clamp(40px,12.5%,68px);padding:0;border:0;border-radius:10px;background:transparent;pointer-events:auto;touch-action:none}
 .pad:disabled{pointer-events:none}
@@ -75,10 +76,6 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .toast{position:absolute;pointer-events:none;z-index:7;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 22px);padding:6px 10px;border-radius:6px;border:1px solid #94b778;background:#1e3630f5;color:#e6f4d0;box-shadow:0 3px 12px #0a201aaa;font-size:.72rem;text-align:center}
 .toast.warn{border-color:#c39468;color:#ffe2b4}
 .console{background:#142622;border-top:1px solid #4b6b60;padding:6px 10px max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 12px #0e262655}
-.console{display:grid}
-.console>div{grid-area:1/1;align-self:start}
-/* The hidden preparation controls reserve their row so the map stays in place. */
-#prepare-panel[hidden]{display:block!important;visibility:hidden}
 .command-row,.shop-heading,.bench-heading,#battle-panel{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .command-row{padding-bottom:5px;border-bottom:1px solid #344e45}
 .command-row>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -109,7 +106,7 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .bench-cell span{font-size:1rem}
 .bench-cell.cell-pair,.bench-cell.cell-drop,.bench-cell.cell-selected{outline:2px solid #d4f480;outline-offset:-3px;background:#3b5741}
 .drag-icon{position:fixed;z-index:15;pointer-events:none;transform:translate(-50%,-52%);width:74px;height:50px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 3px 6px #081c17)}
-#battle-panel{min-height:39px;color:#b9cebd;font-size:.76rem}
+#battle-panel{min-height:28px;color:#b9cebd;font-size:.76rem}
 .battle-title{color:#e9ddb0;font:700 1rem Condensed,sans-serif;display:flex;align-items:center;gap:7px}
 .battle-title span{width:6px;height:6px;border-radius:50%;background:#ffc680;box-shadow:0 0 9px #ffbd77}
 .inspect-panel{position:absolute;z-index:4;top:8px;right:8px;width:min(238px,74%);background:#132a27f5;box-shadow:0 5px 18px #0b201dc9;border:1px solid #6b8570;border-radius:9px;padding:7px 8px;color:#eef5e7}

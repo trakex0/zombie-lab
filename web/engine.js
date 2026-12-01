@@ -16,7 +16,7 @@
     { x: 273, y: 306, fee: 0, name: 'Правая позиция у ворот' },
     { x: 119, y: 227, fee: 50, watchtower: true, name: 'Левая дозорная вышка' },
     { x: 301, y: 227, fee: 50, watchtower: true, name: 'Правая дозорная вышка' },
-    { x: 210, y: 402, fee: 75, name: 'Площадка за воротами' }
+    { x: 210, y: 402, fee: 75, rooftop: true, name: 'Крыша лаборатории' }
   ];
   const TURRETS = [
     { name: 'Обычная', full: 'Обычная турель', description: 'Один снаряд за выстрел', price: 40, range: 130, damage: 25, rate: 1.20, color: '#b7eb77', light: '#f0ffbd', rays: [0] },
