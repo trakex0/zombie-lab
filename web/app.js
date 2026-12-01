@@ -6,6 +6,9 @@
   const menu = byId('menu');
   const scene = byId('game');
   const board = byId('board');
+  const boardArea = byId('board-area');
+  boardArea.style.setProperty('--world-width', WORLD.w);
+  boardArea.style.setProperty('--world-height', WORLD.h);
   const pads = byId('pads');
   const shop = byId('shop');
   const hud = scene.querySelector('.hud');
@@ -666,6 +669,9 @@
   });
   byId('retry').addEventListener('click', () => start());
   byId('home').addEventListener('click', () => game.toMenu());
+  byId('start-wave').addEventListener('click', () => {
+    if (ready()) game.start();
+  });
   byId('close-inspect').addEventListener('click', closeInspector);
   reroll.addEventListener('click', () => {
     if (!ready()) return;

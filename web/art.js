@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { WORLD, GATE, TURRETS, turretStats } = ZL;
+  const { WORLD, GATE, TURRETS, turretStats, seededRandom } = ZL;
   const TAU = Math.PI * 2;
   const W = WORLD.w;
   const H = WORLD.h;
@@ -110,21 +110,79 @@
     c.restore();
   }
 
+  function drawGrass(c, random) {
+    const ground = c.createLinearGradient(0, 0, W, H);
+    ground.addColorStop(0, '#385640');
+    ground.addColorStop(.52, '#425d3e');
+    ground.addColorStop(1, '#344e39');
+    c.fillStyle = ground;
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#122f2952';
+    c.fillRect(0, GATE.y, W, H - GATE.y);
+
+    const grassColors = ['#68845143', '#9b9c5e26', '#213f3242', '#758b5130'];
+    for (let i = 0; i < 110; i++) {
+      ellipse(c, random() * W, random() * H, 5 + random() * 22, 2 + random() * 10,
+        grassColors[i % grassColors.length]);
+    }
+    for (let i = 0; i < 520; i++) {
+      const x = random() * W;
+      const y = random() * H;
+      const height = 1.8 + random() * 3;
+      const color = i % 3 ? '#a4b77956' : '#203e3282';
+      line(c, x, y, x - 1.5, y - height * .65, color, .75);
+      line(c, x, y, x + .9, y - height, color, .75);
+    }
+  }
+
+  function drawForest(c, random) {
+    const shade = c.createLinearGradient(0, 0, W, 0);
+    shade.addColorStop(0, '#102f2a');
+    shade.addColorStop(.22, '#102f2a00');
+    shade.addColorStop(.78, '#102f2a00');
+    shade.addColorStop(1, '#102f2a');
+    c.fillStyle = shade;
+    c.fillRect(0, 0, W, H);
+
+    const trees = [];
+    for (const edge of [0, W]) {
+      for (let row = 0; row < 3; row++) {
+        const spacing = 26 + row * 11;
+        for (let y = -8 + random() * spacing; y < H + 27; y += spacing) {
+          const inset = 4 + row * 22 + random() * 13;
+          trees.push({x: edge === 0 ? inset : W - inset, y: y + random() * 12,
+            size: 12 + random() * 9, light: random() > .5});
+        }
+      }
+    }
+    trees.sort((a, b) => a.y - b.y);
+    for (const {x, y, size, light} of trees) {
+      ellipse(c, x + 3, y + 3, size, size * .39, '#102b2390');
+      line(c, x, y - 10, x, y + 2, '#4d4934', 3);
+      poly(c, [[x, y - size * 1.85], [x + size, y - 5], [x + size * .37, y + 1],
+        [x - size * .55, y], [x - size, y - 5]], light ? '#2c5942' : '#204838', '#15392e', 1);
+      poly(c, [[x, y - size * 2.25], [x + size * .72, y - size * .49],
+        [x, y - size * .27], [x - size * .72, y - size * .55]], light ? '#457450' : '#336048');
+      poly(c, [[x, y - size * 2.25], [x, y - size * .32], [x - size * .72, y - size * .55]],
+        '#acc3891e');
+    }
+  }
+
   function drawTerrain() {
     const canvas = document.createElement('canvas');
     canvas.width = W * 2;
     canvas.height = H * 2;
     const c = canvas.getContext('2d');
     c.scale(2, 2);
-    c.fillStyle = '#233b35';
-    c.fillRect(0, 0, W, H);
-    c.fillStyle = '#20352f';
-    c.fillRect(0, 0, W, 42);
-    line(c, 0, 42, W, 42, '#496256', 1);
-    for (const x of [27, W - 27]) {
-      line(c, x, 12, x, 28, '#8eac97', 1.6);
-      line(c, x - 5, 23, x, 28, '#8eac97', 1.6);
-      line(c, x, 28, x + 5, 23, '#8eac97', 1.6);
+    const random = seededRandom(69173);
+    drawGrass(c, random);
+    drawForest(c, random);
+
+    round(c, W / 2 - 93, 8, 186, 27, 8, '#172e27d4');
+    for (const x of [133, W - 133]) {
+      line(c, x, 14, x, 28, '#a9bbae', 1.6);
+      line(c, x - 4, 24, x, 28, '#a9bbae', 1.6);
+      line(c, x, 28, x + 4, 24, '#a9bbae', 1.6);
     }
 
     c.textAlign = 'center';
@@ -132,8 +190,6 @@
     c.fillStyle = '#a9bbae';
     c.fillText('СЕВЕРНЫЙ ФРОНТ', W / 2, 25);
 
-    c.fillStyle = '#172d2b';
-    c.fillRect(0, GATE.y, W, H - GATE.y);
     for (const [left, right] of [[0, GATE.left], [GATE.right, W]]) {
       c.fillStyle = '#526b5f';
       c.fillRect(left, GATE.y - 5, right - left, 12);
@@ -273,7 +329,12 @@
 
     draw(game, time, dt, ui) {
       const c = this.c;
-      c.setTransform(this.canvas.width/W, 0, 0, this.canvas.height/H, 0, 0);
+      const {width, height} = this.canvas;
+      const scale = Math.min(width / W, height / H);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = '#142820';
+      c.fillRect(0, 0, width, height);
+      c.setTransform(scale, 0, 0, scale, (width - W * scale) / 2, (height - H * scale) / 2);
       c.drawImage(this.map, 0, 0, W, H);
       const selected = game.field[ui.cell];
       if (selected?.turret) {
