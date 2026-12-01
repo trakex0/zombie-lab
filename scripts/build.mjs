@@ -28,7 +28,13 @@ if (!native) {
   const worker = await readFile(join(root, 'scripts/service-worker.js'), 'utf8');
   hash.update(worker);
   for (const [name, contents] of assets) hash.update(name).update(contents);
-  const cacheName = 'zombie-lab-' + hash.digest('hex').slice(0, 16);
+  const revision = hash.digest('hex').slice(0, 16);
+  const cacheName = 'zombie-lab-' + revision;
+  const html = assets.get('index.html').toString('utf8').replace(
+    /\b(src|href)="([^"]+\.(?:js|css))"/g,
+    (match, attribute, name) => assets.has(name) ? attribute + '="' + name + '?build=' + revision + '"' : match
+  );
+  assets.set('index.html', Buffer.from(html));
   assets.set('sw.js', Buffer.from('const CACHE = ' + JSON.stringify(cacheName) + ';\n' +
     'const FILES = ' + JSON.stringify([...assets.keys()]) + ';\n' + worker));
 }
