@@ -60,8 +60,8 @@ def prepareWeb = tasks.register('prepareWeb', Exec) {
     workingDir webDir
     commandLine npm + ['run', 'android:copy']
     inputs.files(fileTree(webDir) {
-        include '*.html', '*.js', '*.css', 'assets/**', 'capacitor.config.json', 'package*.json'
-    }, new File(webDir, '../scripts/build.mjs'))
+        include '*.html', '*.js', '*.css', 'assets/**', 'capacitor.config.ts', 'package*.json'
+    })
     outputs.dir('src/main/assets/public')
     outputs.files('src/main/assets/capacitor.config.json', 'src/main/assets/capacitor.plugins.json')
 }

@@ -8,12 +8,7 @@
   <title>Zombie Laboratory</title>
 
   <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script>
-  <script defer src="art.js"></script>
-  <script defer src="profile.js"></script>
-  <script defer src="build-info.js"></script>
-  <script defer src="updates.js"></script>
-  <script defer src="app.js"></script>
+  <script type="module" src="./native.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -84,6 +79,7 @@
         <p>Десять волн на открытой карте. Зомби наступают с севера, а ворота выдерживают 100 HP. Между волнами есть 30 секунд на покупку и расстановку турелей. Кнопка «Начать» запускает волну раньше. Одинаковые турели можно объединять до 5-го уровня.</p>
         <p id="update-status" role="status"></p>
         <div class="version-actions">
+          <button id="install-ota" type="button" class="button-primary" hidden>Обновить по воздуху</button>
           <a id="download-apk" class="button-primary" hidden>Скачать APK</a>
           <button id="check-update" type="button" class="button-secondary">Проверить обновления</button>
         </div>

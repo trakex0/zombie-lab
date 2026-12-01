@@ -13,12 +13,17 @@ def runNpm = { args ->
 }
 def capacitor = new File(webDir, 'node_modules/@capacitor/android/capacitor/build.gradle')
 try {
-    if (!capacitor.isFile()) runNpm(['ci', '--include=dev'])
+    def updater = new File(webDir, 'node_modules/@capgo/capacitor-updater/android/build.gradle')
+    if (!capacitor.isFile() || !updater.isFile()) runNpm(['ci', '--include=dev'])
     def cordova = new File(rootDir, 'capacitor-cordova-android-plugins/build.gradle')
     def assets = new File(rootDir, 'app/src/main/assets/public/index.html')
-    if (!cordova.isFile() || !assets.isFile()) runNpm(['run', 'android:sync'])
+    def registry = new File(rootDir, 'app/src/main/assets/capacitor.plugins.json')
+    def hasUpdater = registry.isFile() && new groovy.json.JsonSlurper().parse(registry).any {
+        it.pkg == '@capgo/capacitor-updater'
+    }
+    if (!cordova.isFile() || !assets.isFile() || !hasUpdater) runNpm(['run', 'android:sync'])
 } catch (Exception error) {
-    throw new GradleException('Could not prepare Capacitor. Install Node.js 22+ and run npm ci, then npm run android:sync in web.', error)
+    throw new GradleException('Could not prepare Capacitor. Install Node.js 22.12+ and run npm ci, then npm run android:sync in web.', error)
 }
 
 include ':app'
