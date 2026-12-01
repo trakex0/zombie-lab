@@ -230,18 +230,43 @@
     if (hp) round(c, left+10, y+17, (width-20)*hp/maxHp, 2, 1, hp / maxHp >= .3 ? '#c7ee89' : '#ffa283');
   }
 
+  function watchtower(c, x, y) {
+    ellipse(c, x + 3, y + 38, 35, 10, '#172e28a8');
+    for (const side of [-1, 1]) {
+      const foot = x + side * 27;
+      round(c, foot - 6, y + 36, 12, 8, 2, '#4d5e51');
+      line(c, x + side * 20, y + 11, foot, y + 40, '#282b24', 8);
+      line(c, x + side * 20, y + 11, foot, y + 38, '#947354', 4);
+      line(c, x + side * 19, y + 15, x - side * 25, y + 36, '#493c2d', 4);
+    }
+
+    round(c, x - 28, y - 16, 56, 38, 5, '#533f2c');
+    round(c, x - 28, y - 20, 56, 37, 5, '#987c56');
+    round(c, x - 22, y - 16, 44, 29, 3, '#4c4a36');
+    line(c, x - 25, y - 21, x + 25, y - 21, '#ddbc7c', 3);
+    for (const side of [-1, 1]) {
+      const rail = x + side * 25;
+      line(c, rail, y - 23, rail, y + 12, '#5f4933', 4);
+      round(c, rail - 2, y - 25, 4, 5, 1, '#e2c285');
+      round(c, rail - 2, y + 10, 4, 5, 1, '#d6ad70');
+    }
+
+    for (const side of [-1, 1]) {
+      line(c, x + side * 5, y + 17, x + side * 8, y + 42, '#c5a06e', 2);
+    }
+    for (let rung = 22; rung < 42; rung += 5) line(c, x - 6, y + rung, x + 6, y + rung, '#ab875c', 2);
+  }
+
   function platform(c, pad, mode, time) {
     const {x,y,fee} = pad;
-    if (fee === 50) {
-      for (const side of [-1, 1]) {
-        line(c, x+side*19, y, x+side*23, y+22, '#102927', 5);
-        line(c, x+side*19, y+1, x-side*20, y+19, '#6a8874', 2.5);
-      }
-    }
     const accent = mode === 'merge' ? '#d9fc92' : mode === 'valid' ? '#a9dfc8' : mode === 'selected' ? '#c8e89e' : '#87a99a';
-    round(c, x-28, y-20, 56, 45, 10, '#162c2b');
-    round(c, x-26, y-23, 52, 43, 9, fee === 50 ? '#537369' : '#46665b');
-    round(c, x-21, y-18, 42, 33, 6, '#253e37');
+    if (pad.watchtower && pad.open) {
+      watchtower(c, x, y);
+    } else {
+      round(c, x-28, y-20, 56, 45, 10, '#162c2b');
+      round(c, x-26, y-23, 52, 43, 9, '#46665b');
+      round(c, x-21, y-18, 42, 33, 6, '#253e37');
+    }
     if (!pad.open) {
       c.strokeStyle = '#ead29a';
       c.lineWidth = 1.6;

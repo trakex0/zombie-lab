@@ -354,12 +354,14 @@
       setText('inspect-category', index === 4 ? 'Внутренняя территория' : 'Возвышенность');
       setText('inspect-name', cell.name);
       byId('inspect-stats').replaceChildren();
-      setText('inspect-detail', 'Откройте площадку для установки башни.');
+      setText('inspect-detail', cell.watchtower ? 'Постройте вышку для установки турели.' : 'Откройте площадку для установки башни.');
       if (game.phase === 'prepare') {
-        action('Открыть · ' + cell.fee + ' ◈', () => {
+        const label = cell.watchtower ? 'Построить' : 'Открыть';
+        action(label + ' · ' + cell.fee + ' ◈', () => {
           if (!ready()) return;
-          if (game.unlock(index)) { closeInspector(); showToast('Площадка открыта'); }
-          else showToast('Недостаточно монет', true);
+          if (!game.unlock(index)) { showToast('Недостаточно монет', true); return; }
+          closeInspector();
+          showToast(cell.watchtower ? 'Дозорная вышка построена' : 'Площадка открыта');
         }, 'accent');
       }
     } else {
