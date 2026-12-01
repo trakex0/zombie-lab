@@ -480,7 +480,7 @@
     setText('inspect-name', ZOMBIE.name);
     byId('inspect-stats').innerHTML = stat('Здоровье', '', 'enemy-hp') +
       stat('Урон воротам', format(enemy.damage)) + stat('Скорость', format(enemy.speed));
-    setText('inspect-detail', 'Интервал ударов по воротам · ' + format(ZOMBIE.period) + ' с.');
+    setText('inspect-detail', 'Скорость атаки · ' + format(ZOMBIE.rate) + ' уд./с');
     inspectActions.replaceChildren();
     updateEnemy();
     updateOutlines();
@@ -543,7 +543,7 @@
       pad.turret = {type: [0,3,2,1,0][i], level: 1, angle: -Math.PI/2, cooldown: 0, flash: 0};
     });
     preview.start();
-    for (let i=0;i<12;i++) {
+    for (let i = 0; i < Math.min(12, preview.groupEnd); i++) {
       preview.spawn();
       const e = preview.enemies.at(-1);
       const t = .24 + Math.random() * .56;

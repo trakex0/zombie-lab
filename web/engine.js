@@ -6,7 +6,7 @@
   const PREPARATION_MS = 30_000;
   const VICTORY_MS = 3800;
   const START_COINS = 40;
-  const WAVE_REWARD = 40;
+  const WAVE_REWARD = 50;
   const REROLL_COST = 25;
   const BENCH_SIZE = 3;
   const MAX_TURRET_LEVEL = 5;
@@ -19,28 +19,38 @@
     { x: 210, y: 402, fee: 75, rooftop: true, name: 'Крыша лаборатории' }
   ];
   const TURRETS = [
-    { name: 'Обычная', full: 'Обычная турель', description: 'Один снаряд за выстрел', price: 40, range: 130, damage: 25, rate: 1.20, color: '#b7eb77', light: '#f0ffbd', rays: [0] },
-    { name: 'Дробовик', full: 'Турель с дробью', description: 'Залп по ближней группе', price: 65, range: 100, damage: 25, rate: .50, color: '#ffb777', light: '#ffe8b3', rays: [-.18,-.06,.06,.18] },
-    { name: 'Снайпер', full: 'Снайперская турель', description: 'Один снаряд за выстрел', price: 75, range: 180, damage: 115, rate: .48, color: '#8de0f4', light: '#e4fbff', rays: [0] },
-    { name: 'Двойная', full: 'Двойная турель', description: 'Парный залп', price: 100, range: 120, damage: 26, rate: 1.45, color: '#cbb4ff', light: '#f7e9ff', rays: [0,0] }
+    {
+      name: 'Обычная', full: 'Обычная турель', description: 'Один снаряд за выстрел',
+      price: 40, damage: 25, rate: 1.20, range: 130,
+      growth: { damage: .30, rate: .30, range: .30 },
+      color: '#b7eb77', light: '#f0ffbd', rays: [0]
+    },
+    {
+      name: 'Дробовик', full: 'Турель с дробью', description: 'Залп по ближней группе',
+      price: 65, damage: 25, rate: .50, range: 100,
+      growth: { damage: .60, rate: .15, range: .15 },
+      color: '#ffb777', light: '#ffe8b3', rays: [-.18,-.06,.06,.18]
+    },
+    {
+      name: 'Снайпер', full: 'Снайперская турель', description: 'Один снаряд за выстрел',
+      price: 80, damage: 110, rate: .45, range: 200,
+      growth: { damage: .60, rate: .15, range: .30 },
+      color: '#8de0f4', light: '#e4fbff', rays: [0]
+    },
+    {
+      name: 'Двойная', full: 'Двойная турель', description: 'Парный залп',
+      price: 100, damage: 25, rate: 1.50, range: 120,
+      growth: { damage: .15, rate: .60, range: .15 },
+      color: '#cbb4ff', light: '#f7e9ff', rays: [0,0]
+    }
   ];
   const ZOMBIE = {
-    name: 'Зомби', hp: 100, speed: 40, damage: 2, reward: 1, reach: 12, period: 3.2, windup: 2.5, size: 10
+    name: 'Зомби', hp: 100, speed: 40, damage: 2, reward: 1, reach: 12, rate: 2, windup: 2.5, size: 10
   };
-  // Larger groups arrive closer together within a pack as the campaign progresses.
-  const WAVES = [
-    { count: 4, pack: 1, interval: 3.5 },
-    { count: 7, pack: 1, interval: 3.1 },
-    { count: 11, pack: 2, interval: 4.7 },
-    { count: 17, pack: 3, interval: 6 },
-    { count: 25, pack: 4, interval: 7.4 },
-    { count: 34, pack: 4, interval: 7.1 },
-    { count: 44, pack: 5, interval: 8.2 },
-    { count: 55, pack: 6, interval: 11.8 },
-    { count: 67, pack: 8, interval: 16.2 },
-    { count: 80, pack: 9, interval: 18.4 }
-  ];
+  const WAVES = [5, 8, 13, 20, 29, 40, 53, 67, 83, 100];
   const WAVE_COUNT = WAVES.length;
+  const FIRST_GROUP_SHARE = .40;
+  const GROUP_SPAWN_DELAY = .55;
 
   const isCurrentCheckpoint = saved => saved?.version === CHECKPOINT_VERSION &&
     Number.isInteger(saved.wave) && saved.wave >= 1 && saved.wave <= WAVE_COUNT;
@@ -57,10 +67,11 @@
   function turretStats(turret) {
     const model = TURRETS[turret.type];
     const steps = turret.level - 1;
-    const damage = model.damage * 1.30 ** steps;
-    const rate = model.rate * 1.10 ** steps;
+    const damage = model.damage * (1 + model.growth.damage * steps);
+    const rate = model.rate * (1 + model.growth.rate * steps);
+    const range = model.range * (1 + model.growth.range * steps);
     const count = model.rays.length;
-    return { damage, rate, count, range: model.range * 1.10 ** steps, dps: damage * count * rate };
+    return { damage, rate, range, count, dps: damage * count * rate };
   }
 
   const distance2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
@@ -123,8 +134,9 @@
     prepare(now) {
       this.resolved = 0;
       this.spawned = 0;
-      this.spawnTimer = .55;
-      this.waveSize = WAVES[this.wave - 1].count;
+      this.spawnTimer = GROUP_SPAWN_DELAY;
+      this.waveSize = WAVES[this.wave - 1];
+      this.groupEnd = this.wave === 1 ? this.waveSize : Math.round(this.waveSize * FIRST_GROUP_SHARE);
       this.phase = 'prepare';
       this.deadline = now + PREPARATION_MS;
       this.roll();
@@ -228,8 +240,8 @@
       const gateX = center + (x - WORLD.w / 2) * .18 + (this.random() - .5) * 12;
       const endY = GATE.y - ZOMBIE.reach - 7;
       const steps = this.wave - 1;
-      const maxHp = ZOMBIE.hp * 1.15 ** steps;
-      const damage = ZOMBIE.damage * 1.10 ** steps;
+      const maxHp = ZOMBIE.hp * (1 + .15 * steps);
+      const damage = ZOMBIE.damage * (1 + .10 * steps);
       this.enemies.push({
         x, y, gateX, endY, maxHp, hp: maxHp, damage, speed: ZOMBIE.speed, size: ZOMBIE.size,
         angle: Math.atan2(endY - y, gateX - x), attacking: false, attackIn: ZOMBIE.windup, incoming: 0,
@@ -243,7 +255,7 @@
       if (e.attacking) {
         e.attackIn -= dt;
         if (e.attackIn > 0) return;
-        e.attackIn += ZOMBIE.period;
+        e.attackIn += 1 / ZOMBIE.rate;
         e.strike = .23;
         this.hp = Math.max(0, this.hp - e.damage);
         this.emit('gate-hit', { x: e.x, damage: e.damage, hp: this.hp });
@@ -352,11 +364,12 @@
     step(dt, now) {
       this.advanceClock(now);
       if (this.phase !== 'battle') return;
-      this.spawnTimer -= dt;
-      if (this.spawned < this.waveSize && this.spawnTimer <= 0) {
-        this.spawn();
-        const {pack, interval} = WAVES[this.wave - 1];
-        this.spawnTimer += this.spawned % pack === 0 ? interval : 1.15 - .09 * (this.wave - 1);
+      if (this.spawned < this.groupEnd) {
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+          this.spawn();
+          this.spawnTimer += 2.1 - .06 * (this.wave - 1);
+        }
       }
       for (const enemy of this.enemies) {
         this.updateEnemy(enemy, dt);
@@ -368,7 +381,14 @@
       }
       this.field.forEach(pad => this.updateTurret(pad, dt));
       this.updateShots(dt);
-      if (this.spawned === this.waveSize && this.enemies.length === 0) this.finishWave(now);
+      if (this.spawned === this.groupEnd && this.enemies.length === 0) {
+        if (this.groupEnd === this.waveSize) {
+          this.finishWave(now);
+        } else {
+          this.groupEnd = this.waveSize;
+          this.spawnTimer = GROUP_SPAWN_DELAY;
+        }
+      }
     }
 
     finishWave(now) {
