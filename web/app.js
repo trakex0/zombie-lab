@@ -8,9 +8,9 @@
   const lift = byId('lift');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const board = byId('board');
-  const boardArea = byId('board-area');
-  boardArea.style.setProperty('--world-width', WORLD.w);
-  boardArea.style.setProperty('--world-height', WORLD.h);
+  const shell = byId('shell');
+  shell.style.setProperty('--world-width', WORLD.w);
+  shell.style.setProperty('--world-height', WORLD.h);
   const pads = byId('pads');
   const shop = byId('shop');
   const hud = scene.querySelector('.hud');
@@ -714,7 +714,7 @@
     if (menu.hidden) art.resize(); else titleArt.resize();
   });
   resize.observe(byId('field'));
-  resize.observe(byId('shell'));
+  resize.observe(shell);
 
   let last = performance.now();
   let accumulator = 0;

@@ -22,8 +22,24 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .button-primary:active{transform:translateY(1px);box-shadow:0 1px 0 #557848}
 .button-secondary{border:1px solid #4b6858;background:#284035;color:var(--text)}
 .menu{overflow:hidden;background:#122923;text-align:center}
-.menu-art{position:absolute;inset:23% 0 5%;width:100%;height:72%;opacity:.76;mask-image:linear-gradient(transparent,#000 16%,#000 88%,transparent)}
-.menu-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#122923 2%,#12292380 25%,transparent 47%,transparent 70%,#10251c 95%)}
+.menu-art {
+  position: absolute;
+  top: clamp(32px, min(22%, calc(76% - min(100vw, 460px) * .84)), 200px);
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--world-width) / var(--world-height);
+  opacity: .84;
+  mask-image: linear-gradient(to bottom,
+    transparent, #0001 9%, #0005 20%, #000b 33%, #000f 48% 65%,
+    #000d 75%, #0007 86%, #0002 94%, transparent);
+}
+.menu-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #122923 5%, #12292388 28%, transparent 52% 72%, #122923 98%);
+}
 .menu-toolbar{position:absolute;z-index:2;top:max(13px,env(safe-area-inset-top));right:14px}
 .menu-heading{position:absolute;top:clamp(38px,9%,80px);left:3%;right:3%;pointer-events:none}
 .seal{width:45px;height:51px;margin:auto auto 8px;color:var(--lime);filter:drop-shadow(0 0 10px #dafa8742)}
@@ -43,6 +59,7 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .campaign-actions{display:grid;gap:7px;margin-bottom:9px}
 .menu-dialog form button{width:100%;font-size:.78rem}
 .version-dialog p{color:var(--text);font-size:.86rem;line-height:1.55}
+.version-dialog .version-notes{padding-bottom:12px;border-bottom:1px solid var(--edge)}
 .version-dialog{max-height:calc(100dvh - 30px);overflow:auto}
 .version-actions{display:grid;gap:8px;margin-bottom:9px}
 .version-actions a{text-decoration:none}
