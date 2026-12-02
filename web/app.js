@@ -5,6 +5,8 @@
   const byId = id => document.getElementById(id);
   const menu = byId('menu');
   const scene = byId('game');
+  const lift = byId('lift');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const board = byId('board');
   const boardArea = byId('board-area');
   boardArea.style.setProperty('--world-width', WORLD.w);
@@ -156,6 +158,12 @@
 
     cue(kind) {
       if (kind === 'gate-hit') { this.burst(770,.13,.13,.76); return; }
+      if (kind === 'lift') {
+        this.voice(90, 43, 1.45, .075, 'triangle');
+        this.burst(520, .24, .12, .68, 1.54);
+        this.voice(660, 655, .30, .055, 'sine', 1.70);
+        return;
+      }
       const notes = {
         bought: [310, 448], merged: [392, 523, 659, 784], unlocked: [261, 392, 523],
         rerolled: [424, 270], sold: [489, 375],
@@ -637,6 +645,20 @@
   const startMessage = byId('start-message');
   let starting = false;
 
+  async function rideLift() {
+    if (reducedMotion.matches) return;
+    menu.inert = scene.inert = true;
+    lift.hidden = false;
+    lift.focus({ preventScroll: true });
+    try {
+      audio.cue('lift');
+      await lift.getAnimations?.()[0]?.finished.catch(() => {});
+    } finally {
+      lift.hidden = true;
+      menu.inert = scene.inert = false;
+    }
+  }
+
   async function start(resume = false) {
     if (starting) return;
     starting = true;
@@ -649,6 +671,7 @@
       art.clear();
       transitionNote = '';
       if (campaign.open) campaign.close();
+      await rideLift();
       game.restore(saved, performance.now());
       scene.focus({ preventScroll: true });
     } catch (error) {
@@ -699,6 +722,11 @@
   function frame(now) {
     const elapsed = Math.min(.09, Math.max(0,(now-last)/1000));
     last = now;
+    if (!lift.hidden) {
+      accumulator = 0;
+      requestAnimationFrame(frame);
+      return;
+    }
     game.advanceClock(now);
     const atMenu = game.phase === 'menu';
     if (atMenu && preview.phase !== 'battle') resetPreview();

@@ -11,6 +11,7 @@
   const BENCH_SIZE = 3;
   const MAX_TURRET_LEVEL = 5;
   const CHECKPOINT_VERSION = 1;
+  const HP_EPSILON = 1e-8;
   const PADS = [
     { x: 147, y: 306, fee: 0, name: 'Левая позиция у ворот' },
     { x: 273, y: 306, fee: 0, name: 'Правая позиция у ворот' },
@@ -304,7 +305,7 @@
       let target = null;
       let best = Infinity;
       for (const e of this.enemies) {
-        if (e.hp <= 0 || (turret.type !== 1 && e.hp <= e.incoming + 1e-8)) continue;
+        if (e.hp <= 0 || (turret.type !== 1 && e.hp <= e.incoming + HP_EPSILON)) continue;
         const d2 = distance2(e.x, e.y, pad.x, pad.y);
         const priority = turret.type === 3 ? d2 : -e.y;
         if (d2 > stats.range ** 2 || priority >= best) continue;
@@ -339,7 +340,8 @@
         }
         if (victim) {
           if (shot.target) shot.target.incoming -= shot.damage;
-          victim.hp -= shot.damage;
+          const remainingHp = victim.hp - shot.damage;
+          victim.hp = remainingHp <= HP_EPSILON ? 0 : remainingHp;
           victim.hurt = .13;
           this.emit('hit', { x: victim.x, y: victim.y, type: shot.type, angle: shot.angle });
           if (victim.hp <= 0) {
