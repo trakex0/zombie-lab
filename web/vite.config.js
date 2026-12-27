@@ -5,9 +5,9 @@ import pkg from './package.json' with { type: 'json' };
 export default defineConfig({
   base: './',
   plugins: [{
-    name: 'font-notices',
+    name: 'offline-resources',
     generateBundle() {
-      for (const name of ['apache-2.0.txt', 'noto-license.txt', 'open-sans-notice.txt']) {
+      for (const name of ['apache-2.0.txt', 'noto-license.txt', 'open-sans-notice.txt', 'russo-license.txt', 'sfx.mp3', 'forest.mp3', 'horde.mp3']) {
         const fileName = 'assets/' + name;
         this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL(fileName, import.meta.url)) });
       }

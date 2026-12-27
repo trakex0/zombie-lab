@@ -23,6 +23,16 @@
     }
   }
 
+  function readProfile(key) {
+    const value = read(key);
+    if (!value) return null;
+    if (typeof value.login !== 'string' || !Array.isArray(value.runs) || !Number.isInteger(value.wins)) {
+      storageWarning = 'Не удалось прочитать локальный профиль.';
+      return null;
+    }
+    return value;
+  }
+
   function write(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -45,18 +55,18 @@
 
   function currentKey() {
     const key = read(activeKey);
-    return typeof key === 'string' && key.startsWith(prefix + 'user:') && read(key) ? key : guestKey;
+    return typeof key === 'string' && key.startsWith(prefix + 'user:') && readProfile(key) ? key : guestKey;
   }
-  const currentProfile = () => read(currentKey()) || newProfile();
+  const currentProfile = () => readProfile(currentKey()) || newProfile();
   const keyForLogin = login => prefix + 'user:' + login.toLowerCase();
-  const isCurrentRun = candidate => ZL.isCurrentCheckpoint(candidate.checkpoint);
+  const isCurrentRun = candidate => ZL.isCurrentCheckpoint(candidate?.checkpoint);
 
   function render() {
     const signedIn = currentKey() !== guestKey;
     const player = currentProfile();
-    el('open-account').textContent = signedIn ? player.login : 'Аккаунт';
+    el('account-label').textContent = signedIn ? player.login : 'Аккаунт';
     el('account-title').textContent = signedIn ? player.login : 'Аккаунт';
-    el('account-summary').textContent = (signedIn ? '' : 'Гость · ') + 'Побед: ' + player.wins;
+    el('account-summary').textContent = (signedIn ? '' : 'Гость · ') + 'Победы — ' + player.wins;
     form.hidden = signedIn;
     el('logout').hidden = !signedIn;
     el('auth-mode').textContent = registering ? 'Уже есть профиль? Войти' : 'Создать профиль';
@@ -66,8 +76,9 @@
     el('profile-storage-message').textContent = storageWarning;
     const saved = player.runs.find(isCurrentRun)?.checkpoint;
     el('resume-run').hidden = !saved;
-    el('resume-run').textContent = saved ? 'Продолжить · волна ' + saved.wave + '/' + ZL.WAVE_COUNT : '';
-    el('profile-hint').textContent = storageWarning || 'Профиль: ' + player.login + ' · сохранение на этом устройстве';
+    const mode = saved?.difficulty === 'veteran' ? 'Ветеран' : 'Обычный';
+    el('resume-run').textContent = saved ? 'Продолжить · ' + mode + ' · ' + saved.wave + '/' + ZL.WAVE_COUNT : '';
+    el('profile-hint').textContent = storageWarning || player.login + ' · локальное сохранение';
   }
 
   function openAccount() {
@@ -112,7 +123,7 @@
     render();
     try {
       await edit(key, async () => {
-        const player = read(key);
+        const player = readProfile(key);
         if (create) {
           if (player) throw new Error('На этом устройстве уже есть профиль с таким именем.');
           const salt = crypto.randomUUID();
@@ -139,11 +150,11 @@
     render();
   };
 
-  async function begin(resume) {
+  async function begin(resume, difficulty) {
     const key = currentKey();
     const id = crypto.randomUUID();
     const checkpoint = await edit(key, () => {
-      const player = read(key) || newProfile();
+      const player = readProfile(key) || newProfile();
       let saved;
       if (resume) {
         const index = player.runs.findIndex(isCurrentRun);
@@ -152,7 +163,7 @@
       } else {
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         const game = new ZL.Game(undefined, ZL.seededRandom(seed));
-        game.reset(0);
+        game.reset(0, difficulty);
         saved = game.checkpoint();
       }
       player.runs.unshift({id, checkpoint: saved});
@@ -169,8 +180,8 @@
     const {key, id} = run;
     const checkpoint = game.checkpoint();
     return edit(key, () => {
-      const player = read(key);
-      const index = player?.runs.findIndex(candidate => candidate.id === id) ?? -1;
+      const player = readProfile(key);
+      const index = player?.runs.findIndex(candidate => candidate?.id === id) ?? -1;
       if (index < 0) return;
       player.runs.splice(index, 1);
       player.runs.unshift({id, checkpoint});
@@ -183,8 +194,8 @@
     const {key, id} = run;
     run = null;
     await edit(key, () => {
-      const player = read(key);
-      const index = player?.runs.findIndex(candidate => candidate.id === id) ?? -1;
+      const player = readProfile(key);
+      const index = player?.runs.findIndex(candidate => candidate?.id === id) ?? -1;
       if (index < 0) return;
       player.runs.splice(index, 1);
       player.wins += Number(won);

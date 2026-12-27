@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1613">
+  <meta name="theme-color" content="#0a1729">
   <meta name="description" content="Обороняйте лесную лабораторию от волн зомби. Стройте турели и объединяйте их между волнами.">
   <title>Zombie Laboratory</title>
 
+  <link rel="icon" href="assets/zombie.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="./native.js"></script>
 </head>
@@ -14,8 +15,6 @@
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></symbol>
     <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.7a5.3 5.3 0 0 0-7.4 0L12 7.1l-1.4-1.4a5.3 5.3 0 0 0-7.4 7.5L12 22l8.8-8.8a5.3 5.3 0 0 0 0-7.5Z"/><path d="M6.4 12.3h3l1.5-2.4 2.1 4.8 1.5-2.4h2.7"/></symbol>
-    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 7h5l2.7-3L15 9l2-2h4M3 13h5l2.7-3 4.3 5 2-2h4M3 19h5l2.7-3 4.3 5 2-2h4"/></symbol>
     <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 7.2 15 12l-3 4.8L9 12l3-4.8Z"/><path d="M12 7v10"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.7a.8.8 0 0 1 1.2-.7l12 7.3a.8.8 0 0 1 0 1.4L8.2 20a.8.8 0 0 1-1.2-.7Z"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3Zm0 6v4m0 3v.2"/></symbol>
@@ -23,41 +22,41 @@
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.6"/><path d="M10 2h4m-2 0v3.4m5.8 2.1 2-2M12 9.2v4.1l2.6 1.5"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 10 7-6 7 6M5 18l7-6 7 6"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><g fill="#132c43"><circle cx="9" cy="5" r="2.3"/><circle cx="15" cy="12" r="2.3"/><circle cx="7" cy="19" r="2.3"/></g></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v14c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2zm0 0v13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5" stroke-width="2.6"/></symbol>
+    <symbol id="i-cryo" viewBox="0 0 24 24"><path d="M12 2v20M9 4l3 3 3-3m-6 16 3-3 3 3M3.3 7l17.4 10M3.3 17 20.7 7M4 11l3.8-1.6L7 5m10 14-.8-4.4L20 13M4 13l3.8 1.6L7 19M17 5l-.8 4.4L20 11"/></symbol>
+    <symbol id="i-fix" viewBox="0 0 24 24"><path d="M20 3a6 6 0 0 0-8 7l-9 8a2.3 2.3 0 0 0 3 3l8-9a6 6 0 0 0 7-8l-4 4-2-2 3-3Z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M20 8a9 9 0 0 0-15-2L3 9m0 0V3m0 6h6m-5 7a9 9 0 0 0 15 2l2-3m0 0v6m0-6h-6" stroke-width="2.2"/></symbol>
+    <symbol id="i-fast" viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zm10 0 8 7-8 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM2 4h20v4H2zm7 8h6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2" stroke-width="2.4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h14l-3 5 3 5H5" fill="#68b7ff55" stroke-width="2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 3v6q0 7-9 11-9-4-9-11V5Z" fill="#7cf6bb2b" stroke-width="2"/><path d="M8 11h8m-4-4v8" stroke-width="2.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 6.9 1-5 5 .9 7-5.9-3-6.2 3 1.1-7-5-5 7-1Z" fill="currentColor"/></symbol>
   </svg>
 
   <main class="shell" id="shell">
     <section id="menu" class="menu screen" aria-labelledby="game-title">
       <canvas class="menu-art" id="title-field" aria-hidden="true"></canvas>
-      <div class="menu-vignette"></div>
-      <button type="button" id="open-account" class="button-secondary account-link" aria-haspopup="dialog">Аккаунт</button>
       <div class="menu-toolbar">
-        <button class="button-icon audio-toggle" type="button" aria-label="Выключить звук" aria-pressed="false">
-          <svg class="icon"><use href="#i-audio"></use></svg>
+        <button type="button" id="open-account" class="account-link" aria-haspopup="dialog">
+          <img src="assets/operator.svg" alt=""><span id="account-label">Аккаунт</span>
         </button>
+        <button class="button-icon audio-toggle" type="button" aria-label="Выключить звук" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-audio"></use></svg></button>
+        <button class="button-icon settings" aria-label="Настройки" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></button>
       </div>
-      <div class="menu-heading">
-        <div class="seal" aria-hidden="true">
-          <svg viewBox="0 0 54 62">
-            <path class="seal-tile" d="M27 2 51 16v29L27 59 3 45V16Z"/>
-            <path d="M27 8 46 19v23L27 53 8 42V19Z" fill="none" stroke="currentColor" opacity=".38"/>
-            <g class="seal-mark" fill="currentColor">
-              <path id="hazard-claw" d="M27 14c-5.2 0-9.4 4.2-9.4 9.4 0 2.2.7 4 1.8 5.4a6.7 6.7 0 1 1 15.2 0 8.5 8.5 0 0 0 1.8-5.4c0-5.2-4.2-9.4-9.4-9.4Z"/>
-              <use href="#hazard-claw" transform="rotate(120 27 30)"/>
-              <use href="#hazard-claw" transform="rotate(240 27 30)"/>
-              <circle cx="27" cy="30" r="3.2"/>
-              <circle cx="27" cy="30" r="8.4" fill="none" stroke="currentColor" stroke-width="2" opacity=".92"/>
-            </g>
-          </svg>
-        </div>
-        <h1 id="game-title"><span>Zombie</span> <span>Laboratory</span></h1>
-      </div>
+      <h1 class="menu-heading" id="game-title">
+        <img src="assets/wordmark.svg" alt="Zombie">
+        <span>Laboratory</span>
+      </h1>
       <div class="menu-actions">
-        <button class="button-primary menu-play" id="play" type="button">
-          <svg class="icon"><use href="#i-play"></use></svg>Играть
-        </button>
-        <button class="button-secondary menu-version" id="open-version" type="button" aria-haspopup="dialog">Версия</button>
+        <button class="button-primary menu-play" id="play" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg> Играть</button>
+        <div class="menu-more">
+          <button type="button" class="guide" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-guide"></use></svg> Как играть</button>
+          <button id="open-version" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> Версия</button>
+        </div>
       </div>
       <dialog id="account-dialog" class="menu-dialog profile-dialog" aria-labelledby="account-title">
         <h2 id="account-title">Аккаунт</h2>
@@ -76,7 +75,7 @@
       </dialog>
       <dialog id="version-dialog" class="menu-dialog version-dialog" aria-labelledby="version-title">
         <h2 id="version-title">Версия</h2>
-        <p class="version-notes">Добавили подъём на лифте при запуске и продолжении игры. Сгладили переходы между фазами и края демо в меню. Зомби с нулём HP теперь погибают и приносят монеты.</p>
+        <p class="version-notes">Перерисовали лес и лабораторию, добавили музыку и звуки турелей. Теперь можно отмечать цели, замораживать орду и сражаться с Титанами на двух уровнях сложности.</p>
         <p id="update-status" role="status"></p>
         <div class="version-actions">
           <button id="install-ota" type="button" class="button-primary" hidden>Обновить по воздуху</button>
@@ -87,12 +86,24 @@
       </dialog>
       <dialog id="campaign" class="menu-dialog" aria-labelledby="campaign-title">
         <h2 id="campaign-title">Оборона лаборатории</h2>
-        <p>10 волн · 100 HP у ворот</p>
+        <div class="mission-info"><span><svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg> 10 волн</span><span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> 100 HP</span><span><svg class="icon" aria-hidden="true"><use href="#i-coin"></use></svg> 40</span></div>
         <p id="profile-hint"></p>
-        <div class="campaign-actions">
-          <button class="button-secondary" type="button" id="resume-run" hidden></button>
-          <button class="button-primary" type="button" id="new-run">Новая игра</button>
-        </div>
+        <button class="button-secondary" type="button" id="resume-run" hidden></button>
+        <fieldset class="difficulty" aria-describedby="difficulty-hint">
+          <legend>Сложность новой игры</legend>
+          <div>
+            <label>
+              <input type="radio" name="difficulty" value="standard" checked>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> Обычный</span>
+            </label>
+            <label>
+              <input type="radio" name="difficulty" value="veteran">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-up"></use></svg> Ветеран</span>
+            </label>
+          </div>
+        </fieldset>
+        <p id="difficulty-hint" aria-live="polite">Удержите ворота до конца десятой волны. Титаны появятся в пятой и десятой.</p>
+        <button class="button-primary" type="button" id="new-run">Новая игра</button>
         <p id="start-message" role="status" hidden></p>
         <form method="dialog"><button class="button-secondary">Назад</button></form>
       </dialog>
@@ -102,24 +113,22 @@
       <header class="hud">
         <div class="hud-row">
           <div class="hud-item health">
-            <div class="hud-icon"><svg class="icon"><use href="#i-heart"></use></svg></div>
+            <div class="hud-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
             <div><span class="hud-label">Ворота</span><div class="hud-value"><span id="health">100</span><small id="max-health">/100</small></div></div>
           </div>
           <div class="hud-item wave">
-            <div class="hud-icon"><svg class="icon"><use href="#i-wave"></use></svg></div>
+            <div class="hud-icon"><svg class="icon"><use href="#i-flag"></use></svg></div>
             <div><span class="hud-label">Волна</span><div class="hud-value"><span id="wave">1</span><small id="wave-limit">/10</small></div></div>
           </div>
           <div class="hud-item currency">
             <div class="hud-icon"><svg class="icon"><use href="#i-coin"></use></svg></div>
             <div><span class="hud-label">Монеты</span><div class="hud-value" id="coins"></div></div>
           </div>
-          <button class="button-icon audio-toggle game-audio" type="button" aria-label="Выключить звук" aria-pressed="false">
-            <svg class="icon"><use href="#i-audio"></use></svg>
-          </button>
+          <button class="button-icon" id="pause" aria-label="Пауза" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg></button>
         </div>
         <div class="wave-info">
-          <div class="wave-track" id="wave-track" role="progressbar" aria-label="Прогресс волны" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="wave-fill"></div></div>
-          <span id="wave-progress" class="wave-number">0 / 5</span>
+          <div class="wave-track" id="wave-track" role="progressbar" aria-label="Прогресс волны" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="wave-fill"></div></div>
+          <span id="wave-progress" class="wave-number">0 / 4</span>
         </div>
       </header>
 
@@ -127,6 +136,15 @@
         <div class="board" id="board">
           <canvas id="field" aria-hidden="true"></canvas>
           <div id="pads" class="pads" aria-label="Площадки для турелей"></div>
+          <div class="forecast" id="forecast"><span>Волна <b id="forecast-wave">1</b></span><div id="roster"></div></div>
+          <div class="forecast" id="drop-preview" role="status" hidden></div>
+          <div id="titan" class="forecast" hidden>
+            <img id="titan-icon" alt="">
+            <strong>Титан</strong>
+            <div class="titan-track"><div id="titan-fill"></div></div>
+            <span id="titan-hp"></span>
+          </div>
+          <div id="phase-banner" role="status" hidden></div>
           <div class="toast" id="toast" role="status" hidden></div>
           <section id="inspect-panel" class="inspect-panel" aria-labelledby="inspect-name" hidden>
             <div class="inspect-heading">
@@ -143,22 +161,23 @@
       <footer class="console" id="console">
         <div id="prepare-panel">
           <div class="command-row">
-            <div><span>Подготовка</span><b id="timer">00:30</b></div>
-            <button type="button" class="button-primary" id="start-wave" aria-label="Начать волну">
-              <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>Начать
-            </button>
+            <div class="prepare-label"><svg class="icon" aria-hidden="true"><use href="#i-timer"></use></svg><div><span>Подготовка</span><b id="timer">00:30</b></div></div>
+            <button type="button" id="repair" hidden><svg class="icon" aria-hidden="true"><use href="#i-fix"></use></svg> <span>Ремонт</span><b><svg class="icon" aria-hidden="true"><use href="#i-coin"></use></svg> 15</b></button>
+            <button type="button" class="button-primary" id="start-wave" aria-label="Начать волну"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg> Начать</button>
           </div>
           <div class="shop-heading">
             <strong>Магазин</strong>
-            <button type="button" id="reroll">⟳ Обновить <span id="reroll-price"></span></button>
+            <button type="button" id="undo" aria-label="Отменить последнее действие" title="Отменить последнее действие" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg><span>Отменить</span></button>
+            <button type="button" id="reroll"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg> Обновить <span><svg class="icon" aria-hidden="true"><use href="#i-coin"></use></svg> <b id="reroll-price"></b></span></button>
           </div>
           <div class="shop" id="shop" aria-label="Покупка турелей"></div>
-          <div class="bench-heading"><strong>Скамейка</strong><span>Перетащите турель</span></div>
+          <div class="bench-heading"><strong>Резерв</strong><span id="tip">Перетащите турель на поле</span></div>
           <div class="bench" id="bench" aria-label="Скамейка запасных"></div>
         </div>
         <div id="battle-panel" hidden>
-          <span class="battle-title"><span aria-hidden="true"></span><b id="battle-state">Волна идёт</b></span>
-          <span>Осталось <strong id="remaining"></strong></span>
+          <div class="battle-count"><b id="battle-state">Волна идёт</b><span>Осталось <strong id="remaining"></strong></span></div>
+          <button id="pulse" type="button" aria-label="Криоимпульс"><svg class="icon" aria-hidden="true"><use href="#i-cryo"></use></svg> <span id="pulse-label">Заморозить</span></button>
+          <button id="speed" type="button" aria-label="Ускорить бой" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-fast"></use></svg> <b>1×</b></button>
         </div>
       </footer>
 
@@ -171,18 +190,55 @@
             <div><strong id="result-waves">10 / 10</strong><span>Волны</span></div>
             <div><strong id="result-kills">0</strong><span>Зомби уничтожено</span></div>
           </div>
-          <div class="result-below" id="victory-actions">
-            <span>Возвращение в меню</span>
-            <div class="result-track"><div></div></div>
-          </div>
-          <div class="result-below" id="defeat-actions" hidden>
+          <div class="result-below">
             <button class="button-primary" id="retry" type="button">Играть заново</button>
             <button class="button-secondary" id="home" type="button"><svg class="icon"><use href="#i-home"></use></svg>В меню</button>
           </div>
         </section>
       </div>
     </section>
-    <div id="lift" class="lift screen" role="status" aria-label="Подъём в лабораторию" tabindex="-1" hidden>
+    <dialog id="preferences" class="menu-dialog" aria-labelledby="pref-title">
+      <h2 id="pref-title">Настройки</h2>
+      <label class="volume"><span>Музыка</span><output id="music-value" for="music"></output>
+        <input id="music" type="range" min="0" max="100">
+      </label>
+      <label class="volume"><span>Эффекты</span><output id="effects-value" for="effects"></output>
+        <input id="effects" type="range" min="0" max="100">
+      </label>
+      <label class="motion"><input type="checkbox" id="motion"> Меньше анимаций</label>
+      <button class="button-secondary audio-toggle" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-audio"></use></svg> <span></span></button>
+      <form method="dialog"><button class="button-primary">Готово</button></form>
+    </dialog>
+    <dialog id="paused" class="menu-dialog" aria-labelledby="pause-title">
+      <h2 id="pause-title">Пауза</h2>
+      <p id="pause-hint"></p>
+      <form method="dialog"><button class="button-primary" id="unpause"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg> Продолжить</button></form>
+      <button class="button-secondary guide"><svg class="icon" aria-hidden="true"><use href="#i-guide"></use></svg> Как играть</button>
+      <button class="button-secondary settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Настройки</button>
+      <button id="leave" class="button-secondary"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg> В меню</button>
+    </dialog>
+    <dialog id="guide-dialog" class="menu-dialog" aria-labelledby="guide-title">
+      <h2 id="guide-title">Как играть</h2>
+      <div class="guide-body">
+        <ol>
+          <li>Купите обычную турель за 40 монет. Перетащите её из резерва на площадку с плюсом или коснитесь подсвеченного места.</li>
+          <li>На подготовку есть 30 секунд. Кнопка «Начать» запускает волну сразу. Во время боя менять оборону нельзя.</li>
+          <li>Перетащите одну турель на другую того же типа и уровня. Жёлтая рамка отмечает пару. Максимальный уровень — 5. При продаже вернёте половину вложений.</li>
+          <li>Кнопка «Отменить» возвращает предыдущую расстановку и монеты. После обновления магазина и начала волны отмена недоступна.</li>
+          <li>За каждого зомби получите монету, за волну ещё 50. Ремонт возвращает до 20 HP за 15 монет.</li>
+          <li>На дозорной вышке турель стреляет на 20% чаще. На крыше лаборатории каждый выстрел наносит на 25% больше урона.</li>
+          <li>Коснитесь врага и выберите «Сосредоточить огонь». Турели в пределах досягаемости переключатся на него. Метку можно снять тем же способом.</li>
+          <li>Криоимпульс замораживает врагов на 2,5 секунды и снимает 20% их максимального HP. Перезарядка занимает 30 секунд боя.</li>
+        </ol>
+        <h3>Турели</h3>
+        <div id="armory" class="guide-list"></div>
+        <h3>Противники</h3>
+        <div id="bestiary" class="guide-list"></div>
+      </div>
+      <form method="dialog"><button class="button-primary">Понятно</button></form>
+    </dialog>
+    <div id="lift" class="lift screen" role="region" aria-label="Подъём в лабораторию" tabindex="-1" hidden>
+      <button id="skip-ride" type="button">Пропустить <svg class="icon" aria-hidden="true"><use href="#i-fast"></use></svg></button>
       <div class="lift-cabin" aria-hidden="true">
         <div class="lift-header">
           <div class="lift-lamp"></div>
@@ -195,8 +251,8 @@
         <div class="lift-opening">
           <div class="lift-shaft"></div>
           <div class="lift-landing"><div class="lift-lab-door"></div></div>
-          <div class="lift-door lift-door-left"></div>
-          <div class="lift-door lift-door-right"></div>
+          <div class="lift-door lift-door-left"><span>Z</span></div>
+          <div class="lift-door lift-door-right"><span>L</span></div>
         </div>
         <div class="lift-sill"></div>
       </div>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 532 151" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="slime" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#f8ff99"/><stop offset=".18" stop-color="#dcff78"/><stop offset=".58" stop-color="#b4f543"/><stop offset="1" stop-color="#74d82c"/>
+    </linearGradient>
+    <g id="type">
+      <path d="M17 11 101 9 100 37 58 92 100 89 100 116 84 116 84 124Q83 135 77 131L75 118 16 120 17 95 59 38 18 39Z"/>
+      <path d="M124 6 177 5 192 20 191 99 180 113 169 114 168 124Q166 139 160 129L158 115 119 117 107 102 107 25Z M140 37 137 42 138 84 143 88 158 86 161 82 161 38 157 34Z"/>
+      <path d="M202 5 234 5 254 52 274 5 306 6 304 114 274 114 275 66 263 92 245 92 231 65 230 114 201 114Z"/>
+      <path d="M317 6 381 8 397 21 396 53 385 62 397 71 397 103 384 117 353 116 352 132Q347 146 343 132L342 115 316 115Z M347 31 347 52 363 52 367 48 367 36 362 32Z M347 73 347 93 363 94 367 90 367 78 362 74Z"/>
+      <path d="M404 9 438 10 436 119 404 117Z"/>
+      <path d="M447 11 519 14 517 42 478 40 477 54 512 56 511 79 477 78 476 93 517 95 516 123 446 119Z"/>
+    </g>
+    <clipPath id="inside"><use xlink:href="#type"/></clipPath>
+  </defs>
+  <g transform="translate(9 1) skewX(-5)" stroke-linejoin="round">
+    <g stroke="#061526" stroke-width="9" fill="#061526">
+      <use xlink:href="#type" y="12"/><use xlink:href="#type" y="4"/>
+    </g>
+    <use xlink:href="#type" y="10" fill="#326b28" stroke="#041429" stroke-width="4"/>
+    <use xlink:href="#type" y="6" fill="#489d25"/>
+    <use xlink:href="#type" fill="url(#slime)"/>
+    <g clip-path="url(#inside)">
+      <path d="M0 5 250 0 528 7 528 20 247 11 0 18Z" fill="#f3ffac" opacity=".8"/>
+      <path d="M10 107 170 101 278 101 530 111V147H0Z" fill="#66cd2b" opacity=".5"/>
+      <path d="m20 12 75-1m27-2 53-1m29 0 29-1m41 1h28m17 1 61 2m25 1 30 1m16 1 64 3" fill="none" stroke="#fbffd0" stroke-width="3"/>
+      <path d="M23 95 61 43 26 99ZM110 27 123 13 112 31 109 88ZM204 10 213 10 204 75ZM319 12 326 12 319 76ZM407 13 413 15 406 87ZM450 15 455 17 449 97Z" fill="#f4ffaf"/>
+      <path d="m16 17 7 4-2 6 5 5-10-4m84 10-13 9 9 1 1 12m-12 57-3-7 1-3-4-10 9 9v5l5 8M105 64l9 5-2 7 8 8-10-4-6 7m46-87-1 9 5 4-4 12V16l-7-5 2-12m44 115-8-4 4-7-6-12 13 10 3-10m23 29 3-12-5-7 14-15-9 13 6 6-1 16m74-121-9 9 3 6-6 11 10-10-2-5 10-8m19 114 3-9-5-4 4-11-8 9 2 6-8 9m54-112-6 8 6 2-4 12 11-13-4-4 4-4m36 117 4-8-4-6 11-15-5 15 4 4-3 10m86-105-10 4 4 6-4 10 11-11 0-5 8-4" fill="#163a29" opacity=".9"/>
+      <g fill="#4a9926" opacity=".65">
+        <circle cx="34" cy="106" r="5"/><circle cx="44" cy="110" r="2"/><circle cx="36" cy="100" r="1.5"/>
+        <circle cx="123" cy="96" r="4"/><circle cx="127" cy="101" r="1.6"/><circle cx="177" cy="49" r="3"/>
+        <circle cx="236" cy="51" r="3"/><circle cx="290" cy="82" r="4"/><circle cx="284" cy="89" r="2"/>
+        <circle cx="333" cy="71" r="4.5"/><circle cx="338" cy="65" r="2"/><circle cx="384" cy="93" r="3"/>
+        <circle cx="419" cy="64" r="3"/><circle cx="458" cy="103" r="3"/><circle cx="465" cy="108" r="2"/>
+      </g>
+    </g>
+  </g>
+</svg>

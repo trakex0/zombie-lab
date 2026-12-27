@@ -1,1 +1,9 @@
-{"name":"zombie-laboratory","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs"}}
+{
+  "name": "zombie-laboratory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

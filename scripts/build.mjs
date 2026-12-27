@@ -8,13 +8,13 @@ const web = join(root, 'web');
 const out = join(root, 'dist', 'public');
 const {version, repository} = JSON.parse(await readFile(join(web, 'package.json'), 'utf8'));
 const assets = new Map();
-const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff': 'font/woff', '.txt': 'text/plain' };
+const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 
 async function add(file, name = basename(file)) {
   assets.set(name, await readFile(join(web, file)));
 }
 
-for (const file of ['index.html', 'style.css', 'engine.js', 'art.js', 'profile.js', 'updates.js', 'app.js']) {
+for (const file of ['index.html', 'style.css', 'engine.js', 'art.js', 'landscape.js', 'sound.js', 'profile.js', 'updates.js', 'app.js']) {
   await add(file);
 }
 for (const file of (await readdir(join(web, 'assets'))).sort()) {
@@ -29,7 +29,7 @@ assets.set('build-info.js', Buffer.from('globalThis.ZL_BUILD = ' + JSON.stringif
   for (const [name, contents] of assets) hash.update(name).update(contents);
   const revision = hash.digest('hex').slice(0, 16);
   const cacheName = 'zombie-lab-' + revision;
-  const browserScripts = ['engine', 'art', 'profile', 'build-info', 'updates', 'app']
+  const browserScripts = ['engine', 'art', 'landscape', 'sound', 'profile', 'build-info', 'updates', 'app']
     .map(name => '<script defer src="' + name + '.js"></script>').join('\n  ');
   const html = assets.get('index.html').toString('utf8')
     .replace('<script type="module" src="./native.js"></script>', browserScripts).replace(
